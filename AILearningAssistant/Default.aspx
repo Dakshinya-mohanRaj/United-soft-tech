@@ -8,9 +8,92 @@
 
 <style>
 
+    :root {
+        --ust-navy: #1e3a8a;
+        --ust-blue: #1e40af;
+        --ust-blue-light: #60a5fa;
+        --ust-yellow: #facc15;
+        --ust-surface: #eff6ff;
+        --ust-ink: #0f172a;
+        --ust-border: #cbd5e1;
+    }
+
     * {
         box-sizing: border-box;
     }
+
+    .voice-console {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 18px 22px 20px;
+        background: var(--ust-surface);
+        border-top: 1px solid var(--ust-border);
+    }
+
+    .robot-button {
+        position: relative;
+        width: 112px;
+        height: 112px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        cursor: pointer;
+        transition: transform .25s ease;
+    }
+
+    .robot-button:hover { transform: translateY(-3px) rotate(-2deg); }
+    .robot-button:focus-visible { outline: 3px solid var(--ust-yellow); outline-offset: 4px; }
+    .robot-shell { transform-origin: 50% 70%; animation: ustRobotFloat 4s ease-in-out infinite; }
+    .robot-button.state-listening .robot-shell { animation: ustRobotListen 1.1s ease-in-out infinite; }
+    .robot-button.state-thinking .robot-shell { animation: ustRobotThink 1.4s ease-in-out infinite; }
+    .robot-button.state-speaking .robot-shell { animation: ustRobotSpeak .65s ease-in-out infinite; }
+    .robot-eye { fill: var(--ust-yellow); transition: filter .2s ease; }
+    .state-listening .robot-eye, .state-speaking .robot-eye { filter: drop-shadow(0 0 5px var(--ust-yellow)); }
+    .robot-mouth { stroke: var(--ust-blue-light); transition: d .2s ease; }
+    .state-speaking .robot-mouth { stroke: var(--ust-yellow); }
+    .robot-ring { fill: none; stroke: var(--ust-blue-light); stroke-width: 2; opacity: .7; }
+
+    .voice-console-copy { min-width: 190px; color: var(--ust-ink); }
+    .voice-console-title { font-weight: 800; font-size: 15px; color: var(--ust-navy); }
+    .voice-status { min-height: 20px; margin-top: 4px; color: #475569; font-size: 13px; }
+    .voice-wave { display: flex; align-items: center; gap: 3px; height: 20px; margin-top: 6px; }
+    .voice-wave span { width: 3px; height: 7px; border-radius: 4px; background: var(--ust-yellow); }
+    .voice-console.listening .voice-wave span { animation: ustWave .8s ease-in-out infinite alternate; }
+    .voice-console.listening .voice-wave span:nth-child(2) { animation-delay: .12s; }
+    .voice-console.listening .voice-wave span:nth-child(3) { animation-delay: .24s; }
+    .voice-console.listening .voice-wave span:nth-child(4) { animation-delay: .36s; }
+    .voice-action { border: 0; border-radius: 999px; padding: 11px 16px; background: var(--ust-blue); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .voice-action:hover { background: var(--ust-navy); }
+    .microphone-button {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        flex: 0 0 52px;
+        border: 2px solid var(--ust-navy);
+        border-radius: 50%;
+        background: #ffffff;
+        color: var(--ust-navy);
+        cursor: pointer;
+        transition: color .2s ease, border-color .2s ease, background-color .2s ease, transform .2s ease;
+    }
+    .microphone-button:hover { transform: translateY(-2px); background: var(--ust-surface); }
+    .microphone-button.is-listening { border-color: var(--ust-yellow); background: var(--ust-navy); color: var(--ust-yellow); animation: ustMicPulse 1.15s ease-in-out infinite; }
+    .microphone-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .voice-console.listening .microphone-button::after { content: ""; position: absolute; inset: -7px; border: 2px solid rgba(250, 204, 21, .55); border-radius: 50%; animation: ustMicRing 1.15s ease-out infinite; }
+
+    @keyframes ustRobotFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes ustRobotListen { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes ustRobotThink { 0%,100% { transform: rotate(0); } 50% { transform: rotate(3deg); } }
+    @keyframes ustRobotSpeak { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px) scale(1.03); } }
+    @keyframes ustWave { to { height: 18px; } }
+    @keyframes ustMicPulse { 50% { box-shadow: 0 0 0 5px rgba(250, 204, 21, .2); } }
+    @keyframes ustMicRing { 0% { transform: scale(.8); opacity: .8; } 100% { transform: scale(1.15); opacity: 0; } }
 
     .assistant-page {
         width: 100%;
@@ -93,14 +176,14 @@
         width: 48px;
         height: 48px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #667eea, #764ba2);
+        background: #1e40af;
         color: #ffffff;
         display: flex;
         justify-content: center;
         align-items: center;
         font-size: 21px;
         font-weight: 700;
-        box-shadow: 0 5px 14px rgba(102, 126, 234, 0.25);
+        box-shadow: 0 5px 14px rgba(30, 64, 175, 0.25);
     }
 
     .header-info {
@@ -136,7 +219,7 @@
         border: none;
         border-radius: 50%;
         background: #f2f3f8;
-        color: #667eea;
+        color: #1e40af;
         font-size: 18px;
         cursor: pointer;
         transition: all 0.2s ease;
@@ -151,7 +234,7 @@
         padding: 0 18px;
         border: none;
         border-radius: 12px;
-        background: #667eea;
+        background: #1e40af;
         color: #ffffff;
         font-size: 14px;
         font-weight: 700;
@@ -198,8 +281,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        background: #667eea;
-        border-bottom: 1px solid #5a6fd8;
+        background: #1e40af;
+        border-bottom: 1px solid #1e40af;
     }
 
     .enquiry-popup-title {
@@ -272,7 +355,7 @@
     .enquiry-select:focus,
     .enquiry-textarea:focus {
         outline: none;
-        border-color: #667eea;
+        border-color: #1e40af;
     }
 
     .enquiry-textarea {
@@ -299,7 +382,7 @@
         padding: 11px 16px;
         border: none;
         border-radius: 12px;
-        background: linear-gradient(135deg, #667eea, #764ba2);
+        background: #1e40af;
         color: #ffffff;
         font-size: 14px;
         font-weight: 700;
@@ -345,8 +428,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        background: #667eea;
-        border-bottom: 1px solid #5a6fd8;
+        background: #1e40af;
+        border-bottom: 1px solid #1e40af;
         flex-shrink: 0;
     }
 
@@ -411,13 +494,13 @@
     }
 
     .enroll-progress-item.active .enroll-progress-dot {
-        background: #667eea;
+        background: #1e40af;
         color: #ffffff;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
     }
 
     .enroll-progress-item.active .enroll-progress-label {
-        color: #667eea;
+        color: #1e40af;
     }
 
     .enroll-popup-body {
@@ -506,7 +589,7 @@
     .enroll-select:focus,
     .enroll-textarea:focus {
         outline: none;
-        border-color: #667eea;
+        border-color: #1e40af;
     }
 
     .enroll-textarea {
@@ -540,7 +623,7 @@
 
     .enroll-btn-primary {
         border: 1px solid transparent;
-        background: linear-gradient(135deg, #667eea, #764ba2);
+        background: #1e40af;
         color: #ffffff;
     }
 
@@ -577,13 +660,13 @@
     }
 
     .enroll-payment-option.selected {
-        border-color: #667eea;
+        border-color: #1e40af;
         background: #f2f4ff;
         color: #172033;
     }
 
     .enroll-payment-option input {
-        accent-color: #667eea;
+        accent-color: #1e40af;
     }
 
     .enroll-note {
@@ -609,7 +692,7 @@
         width: 40px;
         height: 40px;
         border: 4px solid #e2e7f2;
-        border-top-color: #667eea;
+        border-top-color: #1e40af;
         border-radius: 50%;
         animation: enrollSpin 0.8s linear infinite;
     }
@@ -731,7 +814,7 @@
     }
 
     .message.user {
-        background: linear-gradient(135deg, #667eea, #764ba2);
+        background: #1e40af;
         color: #ffffff;
         border-top-right-radius: 5px;
     }
@@ -739,7 +822,7 @@
     .bot-title {
         font-size: 12px;
         font-weight: 700;
-        color: #667eea;
+        color: #1e40af;
         margin-bottom: 5px;
     }
 
@@ -772,11 +855,11 @@
     .level-button.selected,
     .it-course-button.selected,
     .it-back-button.selected {
-        background: linear-gradient(135deg, #667eea, #764ba2);
+        background: #1e40af;
         border-color: transparent;
         color: #ffffff;
         cursor: default;
-        box-shadow: 0 6px 16px rgba(102, 126, 234, 0.22);
+        box-shadow: 0 6px 16px rgba(30, 64, 175, 0.22);
     }
 
     .available-domain-button.selected:hover,
@@ -861,8 +944,8 @@
 
     .course-card:hover {
         transform: translateY(-3px);
-        border-color: #667eea;
-        box-shadow: 0 10px 24px rgba(102, 126, 234, 0.13);
+        border-color: #1e40af;
+        box-shadow: 0 10px 24px rgba(59, 130, 246, 0.13);
     }
 
     .course-card-title {
@@ -877,7 +960,7 @@
         padding: 4px 10px;
         border-radius: 12px;
         background: #f0f2ff;
-        color: #667eea;
+        color: #1e40af;
         font-size: 12px;
         font-weight: 700;
         margin-bottom: 12px;
@@ -956,7 +1039,7 @@
         padding: 10px 16px;
         border-radius: 12px;
         border: 1px solid transparent;
-        background: linear-gradient(135deg, #667eea, #764ba2);
+        background: #1e40af;
         color: #ffffff;
         font-size: 13px;
         font-weight: 700;
@@ -1150,8 +1233,8 @@
         pointer-events: none;
         background: radial-gradient(
             circle at 50% 50%,
-            rgba(102, 126, 234, 0.38),
-            rgba(102, 126, 234, 0) 70%
+            rgba(59, 130, 246, 0.38),
+            rgba(59, 130, 246, 0) 70%
         );
         transition: opacity 0.25s ease;
     }
@@ -1259,6 +1342,444 @@
 
     }
 
+    /* United Soft Tech chat theme and responsive conversation layout */
+    :root {
+        --ust-primary: #17357f;
+        --ust-primary-dark: #10245c;
+        --ust-blue-soft: #e6edfa;
+        --ust-page: #f4f7fc;
+        --ust-line: #e4eaf4;
+        --ust-text: #33405c;
+    }
+
+    .assistant-page {
+        background: var(--ust-page);
+    }
+
+    .chat-wrapper {
+        border-color: var(--ust-line);
+        box-shadow: 0 16px 45px rgba(16, 36, 92, 0.12);
+    }
+
+    .chat-header {
+        background: var(--ust-primary);
+        border-bottom-color: var(--ust-primary-dark);
+    }
+
+    .header-title,
+    .online-status {
+        color: #ffffff;
+    }
+
+    .online-dot {
+        background: #9dc4f5;
+        box-shadow: 0 0 0 3px rgba(157, 196, 245, 0.25);
+    }
+
+    .ai-avatar {
+        background: #ffffff;
+        color: var(--ust-primary);
+        box-shadow: 0 5px 14px rgba(16, 36, 92, 0.28);
+    }
+
+    .enquiry-header-btn,
+    .call-button,
+    .enquiry-popup-header,
+    .enroll-popup-header,
+    .enroll-now-button,
+    .enquiry-send-btn,
+    .available-domain-button.selected,
+    .domain-button.selected,
+    .level-button.selected,
+    .it-course-button.selected,
+    .it-back-button.selected {
+        background: var(--ust-primary);
+    }
+
+    .call-button {
+        color: var(--ust-primary);
+    }
+
+    .enquiry-input:focus,
+    .enquiry-select:focus,
+    .enquiry-textarea:focus,
+    .enroll-input:focus,
+    .enroll-select:focus,
+    .enroll-textarea:focus {
+        border-color: var(--ust-primary);
+        outline-color: var(--ust-primary);
+    }
+
+    .chat-area {
+        background: var(--ust-page);
+        padding-bottom: 96px;
+    }
+
+    .message-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        width: 100%;
+        margin: 0 0 16px;
+    }
+
+    .message-row.bot-row {
+        justify-content: flex-start;
+    }
+
+    .message-row.user-row {
+        justify-content: flex-end;
+    }
+
+    .message-row::before {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        border-radius: 50%;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .03em;
+        content: "AI";
+        color: var(--ust-primary);
+        background: #ffffff;
+        border: 1px solid #d5e0f2;
+        box-shadow: 0 2px 8px rgba(16, 36, 92, 0.08);
+    }
+
+    .message-row.user-row::before {
+        order: 2;
+        content: "You";
+        color: var(--ust-primary);
+        background: var(--ust-blue-soft);
+    }
+
+    .message-row::before,
+    .message-row.user-row::before {
+        display: none;
+        content: none;
+    }
+
+    .message {
+        max-width: min(78%, 680px);
+        padding: 12px 15px;
+        border-radius: 15px 15px 15px 4px;
+        border: 1px solid #dce5f3;
+        background: #ffffff;
+        color: var(--ust-text);
+        line-height: 1.55;
+        box-shadow: 0 3px 12px rgba(16, 36, 92, 0.06);
+    }
+
+    .message.user {
+        order: 1;
+        border-color: var(--ust-primary);
+        border-radius: 15px 15px 4px 15px;
+        background: var(--ust-primary);
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(23, 53, 127, 0.2);
+    }
+
+    .message.bot {
+        order: 1;
+    }
+
+    .message-time {
+        display: block;
+        margin-top: 6px;
+        color: #8a9abb;
+        font-size: 10px;
+    }
+
+    .message.user .message-time {
+        color: #cfdcf5;
+    }
+
+    .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .message .bot-title {
+        color: var(--ust-primary);
+    }
+
+    .chat-composer {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 4;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 12px 16px;
+        background: rgba(255, 255, 255, .98);
+        border-top: 1px solid var(--ust-line);
+    }
+
+    .chat-composer input {
+        min-width: 0;
+        flex: 1;
+        height: 44px;
+        padding: 0 14px;
+        border: 1px solid #cbd8ec;
+        border-radius: 12px;
+        color: var(--ust-text);
+        background: #ffffff;
+        font: inherit;
+    }
+
+    .chat-composer input:focus {
+        outline: none;
+        border-color: var(--ust-primary);
+        box-shadow: 0 0 0 3px rgba(23, 53, 127, .14);
+    }
+
+    .chat-composer button {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid var(--ust-primary);
+        border-radius: 12px;
+        color: #ffffff;
+        background: var(--ust-primary);
+        cursor: pointer;
+        font-size: 18px;
+    }
+
+    .chat-composer .voice-button {
+        color: var(--ust-primary);
+        background: var(--ust-blue-soft);
+    }
+
+    .chat-composer button:disabled {
+        opacity: .55;
+        cursor: wait;
+    }
+
+    .typing-indicator {
+        display: inline-flex;
+        gap: 4px;
+        padding: 5px 2px;
+    }
+
+    .typing-indicator span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #2a4b92;
+        animation: ustTyping 1.1s infinite ease-in-out;
+    }
+
+    .typing-indicator span:nth-child(2) { animation-delay: .15s; }
+    .typing-indicator span:nth-child(3) { animation-delay: .3s; }
+
+    @keyframes ustTyping {
+        0%, 60%, 100% { transform: translateY(0); opacity: .45; }
+        30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    @media (max-width: 700px) {
+        .chat-wrapper {
+            min-height: 0;
+            height: 100vh;
+            border-radius: 0;
+        }
+
+        .assistant-main {
+            padding: 0;
+        }
+
+        .message {
+            max-width: 82%;
+        }
+
+        .chat-composer {
+            padding: 10px;
+        }
+    }
+
+    /* Chat theme follows the reference site's blue tokens. */
+    .assistant-page {
+        background: #eff6ff;
+    }
+
+    .chat-wrapper {
+        border-color: #bfdbfe;
+        box-shadow: 0 16px 45px rgba(30, 64, 175, 0.14);
+    }
+
+    .chat-header {
+        background: #1e40af;
+        border-bottom-color: #1d4ed8;
+    }
+
+    .ai-avatar {
+        background: #ffffff;
+        color: #1e40af;
+        box-shadow: 0 5px 14px rgba(15, 23, 42, 0.25);
+    }
+
+    .header-title,
+    .online-status {
+        color: #ffffff;
+    }
+
+    .online-dot {
+        background: #93c5fd;
+    }
+
+    .call-button {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .enquiry-header-btn {
+        background: #1e40af;
+    }
+
+    .chat-area {
+        background: #f8fafc;
+    }
+
+    .message.bot {
+        border-color: #dbeafe;
+        color: #1e293b;
+    }
+
+    .message.user {
+        background: #1e40af;
+        border-top-right-radius: 5px;
+        box-shadow: 0 5px 14px rgba(30, 64, 175, 0.22);
+    }
+
+    .bot-title {
+        color: #1e40af;
+    }
+
+    .available-domain-button,
+    .domain-button,
+    .level-button,
+    .it-course-button,
+    .it-back-button {
+        border-color: #bfdbfe;
+        color: #1e40af;
+    }
+
+    .available-domain-button:hover,
+    .domain-button:hover,
+    .level-button:hover,
+    .it-course-button:hover,
+    .it-back-button:hover,
+    .available-domain-button.selected,
+    .domain-button.selected,
+    .level-button.selected,
+    .it-course-button.selected,
+    .it-back-button.selected {
+        background: #1e40af;
+        border-color: #1e3a8a;
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(30, 64, 175, 0.22);
+    }
+
+    .typing-indicator span {
+        background: #1e40af;
+    }
+
+    #voiceButton {
+        background: var(--ust-blue);
+        color: #ffffff;
+    }
+
+    .domain-buttons {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .domain-buttons .domain-button {
+        display: inline-flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    .message-time {
+        display: block;
+        margin-top: 6px;
+        font-size: 11px;
+        opacity: 0.68;
+    }
+
+    .message.bot .message-time {
+        color: #64748b;
+    }
+
+    .message.user .message-time {
+        color: #dbeafe;
+    }
+
+    .message-avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        align-self: flex-end;
+        border-radius: 50%;
+        background: #dbeafe;
+        color: #1e40af;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .message-row.user-row .message-avatar {
+        background: #bfdbfe;
+        color: #1e3a8a;
+    }
+
+    @media (max-width: 640px) {
+        .assistant-main {
+            padding: 0;
+        }
+
+        .chat-wrapper {
+            min-height: calc(100vh - 90px);
+            border-radius: 0;
+            border-left: 0;
+            border-right: 0;
+        }
+
+        .chat-area {
+            padding: 18px 14px;
+        }
+
+        .message {
+            max-width: 88%;
+        }
+
+        .voice-console {
+            flex-wrap: wrap;
+            padding: 14px;
+        }
+
+        .voice-console-copy { min-width: 150px; flex: 1; }
+        .voice-action { width: 100%; }
+    }
+
 </style>
 
 
@@ -1282,9 +1803,7 @@
 
                 <div class="header-left">
 
-                    <div class="ai-avatar">
-                        AI
-                    </div>
+                    <div class="ai-avatar">AI</div>
 
                     <div class="header-info">
 
@@ -1337,6 +1856,34 @@
 
                 </div>
 
+            </div>
+
+            <div id="voiceConsole" class="voice-console" aria-live="polite">
+                <button id="robotButton" class="robot-button" type="button" aria-label="Start United Soft Tech AI Assistant">
+                    <svg class="robot-shell" viewBox="0 0 120 120" aria-hidden="true">
+                        <circle class="robot-ring" cx="60" cy="60" r="53" />
+                        <rect x="27" y="30" width="66" height="58" rx="22" fill="#ffffff" stroke="#1e3a8a" stroke-width="4" />
+                        <path d="M60 30V20" stroke="#1e40af" stroke-width="4" stroke-linecap="round" />
+                        <circle cx="60" cy="17" r="5" fill="#facc15" />
+                        <circle class="robot-eye" cx="46" cy="56" r="6" />
+                        <circle class="robot-eye" cx="74" cy="56" r="6" />
+                        <path class="robot-mouth" d="M47 72 Q60 82 73 72" fill="none" stroke-width="4" stroke-linecap="round" />
+                        <path d="M27 58H20M93 58H100" stroke="#60a5fa" stroke-width="4" stroke-linecap="round" />
+                        <path d="M43 88V98M77 88V98" stroke="#1e40af" stroke-width="5" stroke-linecap="round" />
+                    </svg>
+                </button>
+                <div class="voice-console-copy">
+                    <div class="voice-console-title">Talk to your AI Assistant</div>
+                    <div id="voiceStatus" class="voice-status">Tap the robot or microphone to speak</div>
+                    <div class="voice-wave" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                </div>
+                <button id="voiceButton" class="microphone-button" type="button" title="Start voice input" aria-label="Start voice input">
+                    <svg class="microphone-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+                        <path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path>
+                        <path d="M12 17.5V21M8.5 21h7"></path>
+                    </svg>
+                </button>
             </div>
 
         </div>
@@ -2053,14 +2600,20 @@
        INITIAL BOT MESSAGE
        ========================================== */
 
+    var activeDomain = null;
+    var selectedCourse = null;
+    var selectedCourseId = null;
+    var selectedLevel = null;
+    var typingRow = null;
+    var recognition = null;
+    var greetingShown = false;
+    var speechTimer = null;
+    var greetingText = "Hello! Welcome to United Soft Tech. I am your AI Assistant. How can I help you today?";
+
     window.onload = function () {
-
-        addBotMessage(
-            "Hi! 👋 Do you know about the available courses?"
-        );
-
-        showAvailableDomains();
-
+        addBotMessage(greetingText);
+        greetingShown = true;
+        setRobotState("idle", "Tap the microphone and speak to me");
     };
 
 
@@ -2068,7 +2621,7 @@
        ADD BOT MESSAGE
        ========================================== */
 
-    function addBotMessage(message) {
+    function addBotMessage(message, speakMessage) {
 
         var row = document.createElement("div");
 
@@ -2092,6 +2645,9 @@
         chatContent.appendChild(row);
 
         scrollToBottom();
+        if (speakMessage !== false) {
+            speakResponse(message);
+        }
 
     }
 
@@ -2111,16 +2667,439 @@
 
         messageBox.className = "message user";
 
-        messageBox.textContent = message;
+        messageBox.innerHTML =
+            "<div>" + escapeHtml(message) + "</div>" +
+            "<span class='message-time'>" + timeLabel() + "</span>";
 
+
+        var avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        avatar.textContent = "You";
 
         row.appendChild(messageBox);
+        row.appendChild(avatar);
 
         chatContent.appendChild(row);
 
         scrollToBottom();
 
     }
+
+    function timeLabel() {
+        var now = new Date();
+        return now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+
+    function showTyping() {
+        if (typingRow) {
+            return;
+        }
+
+        typingRow = document.createElement("div");
+        typingRow.className = "message-row bot-row";
+        typingRow.innerHTML =
+            "<div class='message-avatar'>AI</div>" +
+            "<div class='message bot'><div class='bot-title'>AI Assistant</div>" +
+            "<span class='typing-indicator'><span></span><span></span><span></span></span></div>";
+        chatContent.appendChild(typingRow);
+        scrollToBottom();
+    }
+
+    function respond(callback) {
+        showTyping();
+        window.setTimeout(function () {
+            if (typingRow && typingRow.parentNode) {
+                typingRow.parentNode.removeChild(typingRow);
+            }
+            typingRow = null;
+            callback();
+        }, 350);
+    }
+
+    function handleChatInput(value) {
+        var normalized = value.toLowerCase();
+        var domains = getAvailableDomains();
+        var matchedDomain = null;
+        var matchedCourses = findCoursesByQuestion(normalized);
+
+        if (matchedCourses.length > 0) {
+            if (isCourseQuestion(normalized)) {
+                selectedCourse = matchedCourses[0].course;
+                selectedCourseId = matchedCourses[0].id;
+                activeDomain = matchedCourses[0].domain;
+            }
+
+            if (isLevelQuestion(normalized)) {
+                var levelCourse = matchedCourses[0];
+                activeDomain = levelCourse.domain;
+                selectedCourse = levelCourse.course;
+                selectedCourseId = getCourseId(levelCourse.course, levelCourse.domain, levelCourse.level);
+                addBotMessage("The available learning levels for <b>" + escapeHtml(levelCourse.course.name) +
+                    "</b> are shown below.");
+                showLevelPanel(levelCourse.domain, levelCourse.course.name);
+                return;
+            }
+
+            if (isDurationQuestion(normalized)) {
+                var durationCourse = selectedCourse || matchedCourses[0].course;
+                addBotMessage(buildCourseDurationResponse({ course: durationCourse }));
+                return;
+            }
+
+            if (isModulesQuestion(normalized)) {
+                var moduleCourse = selectedCourse || matchedCourses[0].course;
+                addBotMessage("Module information is not available in the current course records for <b>" +
+                    escapeHtml(moduleCourse.name) + "</b>. Please use the course details link for the latest syllabus.");
+                return;
+            }
+
+            if (matchedCourses.length > 1) {
+                addBotMessage("Yes! We found <b>" + matchedCourses.length +
+                    "</b> matching course options at United Soft Tech. Please select the course you want to explore.");
+                showCourseMatches(matchedCourses);
+                return;
+            }
+
+            var exactMatch = matchedCourses[0];
+            activeDomain = exactMatch.domain;
+            selectedCourse = exactMatch.course;
+            selectedCourseId = getCourseId(exactMatch.course, exactMatch.domain, exactMatch.level);
+            addBotMessage("Yes! <b>" + escapeHtml(exactMatch.course.name) +
+                "</b> is available at United Soft Tech. Here are the available course options.");
+            showCourseMatches(matchedCourses);
+            return;
+        }
+
+        if (isCourseAvailabilityQuestion(normalized)) {
+            addBotMessage("Sorry, the requested course is not currently available in the existing United Soft Tech course records.");
+            return;
+        }
+
+        if (isDomainQuestion(normalized)) {
+            var availableDomains = getAvailableDomains();
+            addBotMessage("Sure! We currently have <b>" + availableDomains.length +
+                "</b> available domains at United Soft Tech. Please select a domain to explore.");
+            showDomains();
+            return;
+        }
+
+        for (var i = 0; i < domains.length; i++) {
+            if (normalized === domains[i].toLowerCase() ||
+                normalized.indexOf(domains[i].toLowerCase()) !== -1) {
+                matchedDomain = domains[i];
+                break;
+            }
+        }
+
+        if (matchedDomain) {
+            activeDomain = matchedDomain;
+            addBotMessage("Great choice! Please select your learning level for <b>" +
+                escapeHtml(matchedDomain) + "</b>.");
+            showLevelPanel(matchedDomain);
+            return;
+        }
+
+        var requestedLevel = null;
+        for (var levelIndex = 0; levelIndex < LEVELS.length; levelIndex++) {
+            if (normalized.indexOf(LEVELS[levelIndex].toLowerCase()) !== -1) {
+                requestedLevel = LEVELS[levelIndex];
+                break;
+            }
+        }
+
+        if (activeDomain && requestedLevel) {
+            addBotMessage("Showing <b>" + escapeHtml(requestedLevel) +
+                "</b> courses in <b>" + escapeHtml(activeDomain) + "</b>.");
+            showLevelCourses(activeDomain, requestedLevel);
+            return;
+        }
+
+        addBotMessage("I can help you explore available domains, courses, learning levels, and course details. Please choose an option below.");
+        showAvailableDomains();
+    }
+
+    function normalizeCourseText(value) {
+        return (value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function getCourseId(course, domainName, level) {
+        return course.id || course.courseId || course.url ||
+            normalizeCourseText(domainName + " " + level + " " + course.name);
+    }
+
+    function getCourseCatalogue() {
+        var catalogue = [];
+        var domainNames = Object.keys(courseData);
+        for (var domainIndex = 0; domainIndex < domainNames.length; domainIndex++) {
+            var domainName = domainNames[domainIndex];
+            var domainCourses = courseData[domainName] || {};
+            var levelNames = Object.keys(domainCourses);
+            for (var levelIndex = 0; levelIndex < levelNames.length; levelIndex++) {
+                var level = levelNames[levelIndex];
+                if (!Array.isArray(domainCourses[level])) {
+                    continue;
+                }
+                for (var courseIndex = 0; courseIndex < domainCourses[level].length; courseIndex++) {
+                    catalogue.push({
+                        course: domainCourses[level][courseIndex],
+                        domain: domainName,
+                        level: level,
+                        id: getCourseId(domainCourses[level][courseIndex], domainName, level)
+                    });
+                }
+            }
+        }
+        return catalogue;
+    }
+
+    function findCoursesByQuestion(normalizedQuestion) {
+        var question = normalizeCourseText(normalizedQuestion);
+        var catalogue = getCourseCatalogue();
+        var matches = [];
+        var seen = {};
+        var questionWords = question.split(" ");
+        var stopWords = { "is": true, "the": true, "a": true, "an": true, "course": true, "program": true, "available": true, "do": true, "you": true, "have": true, "offer": true, "training": true, "tell": true, "me": true, "about": true, "what": true, "levels": true, "level": true, "for": true, "in": true, "of": true, "show": true, "duration": true, "modules": true, "module": true, "please": true };
+
+        for (var i = 0; i < catalogue.length; i++) {
+            var item = catalogue[i];
+            var name = normalizeCourseText(item.course.name);
+            var domain = normalizeCourseText(item.domain);
+            var nameWords = name.split(" ").filter(function (word) { return word.length > 1; });
+            var meaningfulWords = questionWords.filter(function (word) { return word.length > 1 && !stopWords[word]; });
+            var matchedWordCount = 0;
+            for (var wordIndex = 0; wordIndex < meaningfulWords.length; wordIndex++) {
+                if (nameWords.indexOf(meaningfulWords[wordIndex]) !== -1 || name.indexOf(meaningfulWords[wordIndex]) !== -1) {
+                    matchedWordCount++;
+                }
+            }
+
+            var directNameMatch = question.indexOf(name) !== -1 || name.indexOf(question) !== -1;
+            var domainMatch = question.indexOf(domain) !== -1 && isDomainCourseQuestion(question);
+            var minimumMatch = nameWords.length > 1 ? Math.min(2, nameWords.length) : 1;
+            var requiredMatch = Math.min(minimumMatch, Math.max(1, meaningfulWords.length));
+            if ((directNameMatch || domainMatch || matchedWordCount >= requiredMatch) && isCourseQuestion(question)) {
+                if (!seen[item.id]) {
+                    seen[item.id] = true;
+                    matches.push(item);
+                }
+            }
+        }
+        return matches;
+    }
+
+    function isDomainCourseQuestion(normalizedQuestion) {
+        return normalizedQuestion.indexOf("course") !== -1 ||
+            normalizedQuestion.indexOf("courses") !== -1 ||
+            normalizedQuestion.indexOf("offer") !== -1 ||
+            normalizedQuestion.indexOf("available") !== -1;
+    }
+
+    function findCourseByQuestion(normalizedQuestion) {
+        var matches = findCoursesByQuestion(normalizedQuestion);
+        return matches.length > 0 ? matches[0] : null;
+    }
+
+    function showCourseMatches(matches) {
+        var container = document.createElement("div");
+        container.className = "course-container course-match-container";
+        var heading = document.createElement("div");
+        heading.className = "course-heading";
+        heading.textContent = "Matching Course Options";
+        container.appendChild(heading);
+        var list = document.createElement("div");
+        list.className = "it-course-list";
+        for (var i = 0; i < matches.length; i++) {
+            createMatchedCourseButton(matches[i], list);
+        }
+        container.appendChild(list);
+        chatContent.appendChild(container);
+        scrollToBottom();
+    }
+
+    function createMatchedCourseButton(match, list) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "it-course-button";
+        button.textContent = match.course.name + " (" + match.level + ")";
+        button.onclick = function () {
+            if (button.classList.contains("selected")) {
+                return;
+            }
+            markSelected(button);
+            activeDomain = match.domain;
+            selectedCourse = match.course;
+            selectedCourseId = match.id;
+            selectedLevel = null;
+            handleOptionSelection(match.course.name + " (" + match.level + ")", function () {
+                addBotMessage("You selected <b>" + escapeHtml(match.course.name) + "</b>. Please select an available learning level.");
+                showLevelPanel(match.domain, match.course.name);
+            });
+        };
+        list.appendChild(button);
+    }
+
+    function isCourseQuestion(normalizedQuestion) {
+        return normalizedQuestion.indexOf("course") !== -1 ||
+            normalizedQuestion.indexOf("program") !== -1 ||
+            normalizedQuestion.indexOf("training") !== -1 ||
+            normalizedQuestion.indexOf("available") !== -1 ||
+            normalizedQuestion.indexOf("offer") !== -1 ||
+            normalizedQuestion.indexOf("tell me") !== -1 ||
+            normalizedQuestion.indexOf("what levels") !== -1 ||
+            normalizedQuestion.indexOf("duration") !== -1 ||
+            normalizedQuestion.indexOf("module") !== -1;
+    }
+
+    function isCourseAvailabilityQuestion(normalizedQuestion) {
+        return normalizedQuestion.indexOf("available") !== -1 ||
+            normalizedQuestion.indexOf("do you have") !== -1 ||
+            normalizedQuestion.indexOf("do you offer") !== -1 ||
+            normalizedQuestion.indexOf("is there") !== -1;
+    }
+
+    function isDomainQuestion(normalizedQuestion) {
+        return normalizedQuestion.indexOf("domain") !== -1 ||
+            normalizedQuestion.indexOf("which areas") !== -1 ||
+            normalizedQuestion.indexOf("which fields") !== -1 ||
+            normalizedQuestion.indexOf("what domains") !== -1;
+    }
+
+    function isLevelQuestion(normalizedQuestion) {
+        return normalizedQuestion.indexOf("level") !== -1 ||
+            normalizedQuestion.indexOf("beginner") !== -1 ||
+            normalizedQuestion.indexOf("intermediate") !== -1 ||
+            normalizedQuestion.indexOf("moderate") !== -1 ||
+            normalizedQuestion.indexOf("advanced") !== -1;
+    }
+
+    function isDurationQuestion(normalizedQuestion) {
+        return normalizedQuestion.indexOf("duration") !== -1 ||
+            normalizedQuestion.indexOf("how long") !== -1;
+    }
+
+    function isModulesQuestion(normalizedQuestion) {
+        return normalizedQuestion.indexOf("module") !== -1 ||
+            normalizedQuestion.indexOf("syllabus") !== -1;
+    }
+
+    function buildCourseDurationResponse(matchedCourse) {
+        return "The " + escapeHtml(matchedCourse.course.name) + " course at the " +
+            escapeHtml(matchedCourse.course.level) + " level has a duration of <b>" +
+            escapeHtml(matchedCourse.course.duration) + "</b>.";
+    }
+
+    function handleOptionSelection(label, callback) {
+        addUserMessage(label);
+        respond(callback);
+    }
+
+    function setRobotState(state, statusText) {
+        var robot = document.getElementById("robotButton");
+        var consoleElement = document.getElementById("voiceConsole");
+        var microphone = document.getElementById("voiceButton");
+        var status = document.getElementById("voiceStatus");
+        if (robot) {
+            robot.className = "robot-button state-" + state;
+        }
+        if (consoleElement) {
+            consoleElement.classList.toggle("listening", state === "listening");
+        }
+        if (microphone) {
+            microphone.classList.toggle("is-listening", state === "listening");
+            microphone.setAttribute("aria-label", state === "listening" ? "Stop voice input" : "Start voice input");
+        }
+        if (status && statusText) {
+            status.textContent = statusText;
+        }
+    }
+
+    function speakResponse(message) {
+        if (!window.speechSynthesis || !message) {
+            setRobotState("idle", "Tap the robot or microphone to speak");
+            return;
+        }
+        window.speechSynthesis.cancel();
+        var spokenText = message.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
+        var utterance = new SpeechSynthesisUtterance(spokenText);
+        utterance.lang = "en-IN";
+        utterance.rate = 0.96;
+        utterance.onstart = function () { setRobotState("speaking", "Speaking"); };
+        utterance.onend = function () { setRobotState("idle", "Tap the robot or microphone to speak"); };
+        utterance.onerror = function () { setRobotState("idle", "Voice playback is unavailable"); };
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function greetFromRobot() {
+        if (greetingShown) {
+            return;
+        }
+        greetingShown = true;
+        addBotMessage("Hello! I am your United Soft Tech AI Assistant. How can I help you today?");
+    }
+
+    function startVoiceInput() {
+        var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            addBotMessage("Voice input is not supported by this browser. Please use a browser with microphone speech recognition.");
+            setRobotState("idle", "Voice input is unavailable in this browser");
+            return;
+        }
+
+        if (recognition) {
+            recognition.stop();
+            recognition = null;
+            setRobotState("idle", "Listening stopped");
+            return;
+        }
+
+        recognition = new SpeechRecognition();
+        recognition.lang = "en-IN";
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        setRobotState("listening", "Listening... speak now");
+        recognition.onerror = function (event) {
+            recognition = null;
+            var text = event.error === "not-allowed" ? "Microphone permission was denied. Allow microphone access and try again." : "I could not hear that. Tap Speak to try again.";
+            addBotMessage(text);
+            setRobotState("idle", text);
+        };
+        recognition.onresult = function (event) {
+            var transcript = event.results[0][0].transcript.trim();
+            if (transcript) {
+                addUserMessage(transcript);
+                setRobotState("thinking", "Processing your request...");
+                respond(function () { handleChatInput(transcript); });
+            }
+        };
+        recognition.onend = function () {
+            recognition = null;
+            if (document.getElementById("robotButton").className.indexOf("state-thinking") === -1) {
+                setRobotState("idle", "Tap the robot or microphone to speak");
+            }
+        };
+        try { recognition.start(); } catch (error) {
+            recognition = null;
+            addBotMessage("Microphone access could not be started. Please try again.");
+            setRobotState("idle", "Tap Speak to retry");
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        var voiceButton = document.getElementById("voiceButton");
+        var robotButton = document.getElementById("robotButton");
+        if (voiceButton) {
+            voiceButton.onclick = startVoiceInput;
+        }
+        if (robotButton) {
+            robotButton.onclick = function () {
+                if (!greetingShown) {
+                    greetFromRobot();
+                    return;
+                }
+                speakResponse(greetingText);
+            };
+        }
+    });
 
 
     /* ==========================================
@@ -2158,18 +3137,21 @@
             markSelected(button);
 
 
-            addBotMessage(
-                "Sure! 😊 Please select a domain to explore the available courses."
-            );
-
-
-            showDomains();
+            handleOptionSelection("Available Domains", function () {
+                addBotMessage("Sure! Please select a domain to explore the available courses.");
+                showDomains();
+            });
 
         };
 
 
         messageBox.appendChild(button);
 
+        var avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        avatar.textContent = "AI";
+
+        row.appendChild(avatar);
         row.appendChild(messageBox);
 
         chatContent.appendChild(row);
@@ -2182,6 +3164,19 @@
     /* ==========================================
        SHOW DOMAINS
        ========================================== */
+
+    function getAvailableDomains() {
+        var domains = [];
+        var domainNames = Object.keys(courseData);
+
+        for (var i = 0; i < domainNames.length; i++) {
+            if (hasAnyCourse(courseData[domainNames[i]])) {
+                domains.push(domainNames[i]);
+            }
+        }
+
+        return domains;
+    }
 
     function showDomains() {
 
@@ -2202,17 +3197,16 @@
         var buttonsContainer = document.createElement("div");
 
         buttonsContainer.className = "domain-buttons";
+        buttonsContainer.setAttribute("role", "group");
+        buttonsContainer.setAttribute("aria-label", "Available domains");
 
 
-        var domains = [
+        var domains = getAvailableDomains();
 
-            "IT",
-            "IT Infrastructure",
-            "Circuit",
-            "Mechanical",
-            "Civil"
-
-        ];
+        if (domains.length === 0) {
+            showNotice("No course domains are currently available.");
+            return;
+        }
 
 
         for (var i = 0; i < domains.length; i++) {
@@ -2290,28 +3284,20 @@
              */
 
             markSelected(button);
+            activeDomain = domainName;
 
 
             /*
              * Add bot response
              */
 
-            addBotMessage(
-
-                "Great choice! 😊 Please select your learning level for <b>" +
-
-                escapeHtml(domainName) +
-
-                "</b>."
-
-            );
-
-
-            /*
-             * Display level selection
-             */
-
-            showLevelPanel(domainName);
+            handleOptionSelection(domainName, function () {
+                addBotMessage(
+                    "Great choice! Please select your learning level for <b>" +
+                    escapeHtml(domainName) + "</b>."
+                );
+                showLevelPanel(domainName);
+            });
 
         };
 
@@ -2325,16 +3311,17 @@
        SHOW LEVEL PANEL
        ========================================== */
 
-    function showLevelPanel(domainName) {
+    function showLevelPanel(domainName, courseName) {
 
         /*
          * Reuse an existing level panel for the same domain
          * so level options are never duplicated.
          */
 
+        var courseKey = courseName || "";
         var existingPanel =
             chatContent.querySelector(
-                ".level-panel[data-domain='" + domainName + "']"
+                ".level-panel[data-domain='" + domainName + "'][data-course='" + escapeHtml(courseKey) + "']"
             );
 
         if (existingPanel) {
@@ -2354,6 +3341,7 @@
         panel.className = "level-panel";
 
         panel.setAttribute("data-domain", domainName);
+        panel.setAttribute("data-course", courseKey);
 
 
         var title = document.createElement("div");
@@ -2370,11 +3358,28 @@
         buttonRow.className = "level-buttons";
 
 
-        for (var i = 0; i < LEVELS.length; i++) {
+        var levels = [];
+        var domainCourses = courseData[domainName] || {};
+        var levelNames = Object.keys(domainCourses);
+        for (var levelIndex = 0; levelIndex < levelNames.length; levelIndex++) {
+            var levelName = levelNames[levelIndex];
+            var levelCourses = domainCourses[levelName] || [];
+            if (!courseName && levelCourses.length > 0) {
+                levels.push(levelName);
+            }
+            for (var courseIndex = 0; courseIndex < levelCourses.length; courseIndex++) {
+                if (courseName && levelCourses[courseIndex].name === courseName) {
+                    levels.push(levelName);
+                    break;
+                }
+            }
+        }
+
+        for (var i = 0; i < levels.length; i++) {
 
             createLevelButton(
                 domainName,
-                LEVELS[i],
+                levels[i],
                 buttonRow
             );
 
@@ -2421,22 +3426,14 @@
             markSelected(button);
 
 
-            addBotMessage(
-
-                "Showing <b>" +
-
-                escapeHtml(level) +
-
-                "</b> courses in <b>" +
-
-                escapeHtml(domainName) +
-
-                "</b>."
-
-            );
-
-
-            showLevelCourses(domainName, level);
+            handleOptionSelection(level, function () {
+                selectedLevel = level;
+                addBotMessage(
+                    "Showing <b>" + escapeHtml(level) + "</b> courses in <b>" +
+                    escapeHtml(domainName) + "</b>."
+                );
+                showLevelCourses(domainName, level);
+            });
 
         };
 
@@ -2500,6 +3497,12 @@
         /*
          * If this level has no courses
          */
+
+        if (selectedCourse && selectedCourse.domain === domainName && selectedCourse.name) {
+            courses = courses.filter(function (course) {
+                return course.name === selectedCourse.name;
+            });
+        }
 
         if (!courses || courses.length === 0) {
 
@@ -2637,9 +3640,9 @@
         }
 
 
-        for (var i = 0; i < LEVELS.length; i++) {
-
-            var list = domainCourses[LEVELS[i]];
+        var levelNames = Object.keys(domainCourses);
+        for (var i = 0; i < levelNames.length; i++) {
+            var list = domainCourses[levelNames[i]];
 
             if (list && list.length > 0) {
                 return true;
@@ -2683,11 +3686,10 @@
             markSelected(button);
 
 
-            showCourseDetails(
-                course,
-                domainName,
-                level
-            );
+            handleOptionSelection(course.name, function () {
+                addBotMessage("Here are the details for <b>" + escapeHtml(course.name) + "</b>.");
+                showCourseDetails(course, domainName, level);
+            });
 
         };
 
