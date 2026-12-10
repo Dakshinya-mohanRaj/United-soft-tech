@@ -26,72 +26,64 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 18px;
-        padding: 18px 22px 20px;
+        width: 100%;
+        flex-shrink: 0;
+        padding: 16px 22px 20px;
         background: var(--ust-surface);
         border-top: 1px solid var(--ust-border);
     }
 
-    .robot-button {
-        position: relative;
-        width: 112px;
-        height: 112px;
-        padding: 0;
-        border: 0;
-        border-radius: 50%;
-        background: transparent;
-        cursor: pointer;
-        transition: transform .25s ease;
+    .message-input-form {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 1 760px;
+        width: min(760px, 100%);
+        min-width: 0;
+        height: 58px;
+        margin: 0 auto;
+        padding: 5px 5px 5px 20px;
+        background: #ffffff;
+        border: 1px solid #dbeafe;
+        border-radius: 999px;
+        box-shadow: 0 4px 14px rgba(30, 64, 175, .08);
+        transition: border-color .2s ease, box-shadow .2s ease;
     }
-
-    .robot-button:hover { transform: translateY(-3px) rotate(-2deg); }
-    .robot-button:focus-visible { outline: 3px solid var(--ust-yellow); outline-offset: 4px; }
-    .robot-shell { transform-origin: 50% 70%; animation: ustRobotFloat 4s ease-in-out infinite; }
-    .robot-button.state-listening .robot-shell { animation: ustRobotListen 1.1s ease-in-out infinite; }
-    .robot-button.state-thinking .robot-shell { animation: ustRobotThink 1.4s ease-in-out infinite; }
-    .robot-button.state-speaking .robot-shell { animation: ustRobotSpeak .65s ease-in-out infinite; }
-    .robot-eye { fill: var(--ust-yellow); transition: filter .2s ease; }
-    .state-listening .robot-eye, .state-speaking .robot-eye { filter: drop-shadow(0 0 5px var(--ust-yellow)); }
-    .robot-mouth { stroke: var(--ust-blue-light); transition: d .2s ease; }
-    .state-speaking .robot-mouth { stroke: var(--ust-yellow); }
-    .robot-ring { fill: none; stroke: var(--ust-blue-light); stroke-width: 2; opacity: .7; }
-
-    .voice-console-copy { min-width: 190px; color: var(--ust-ink); }
-    .voice-console-title { font-weight: 800; font-size: 15px; color: var(--ust-navy); }
-    .voice-status { min-height: 20px; margin-top: 4px; color: #475569; font-size: 13px; }
-    .voice-wave { display: flex; align-items: center; gap: 3px; height: 20px; margin-top: 6px; }
-    .voice-wave span { width: 3px; height: 7px; border-radius: 4px; background: var(--ust-yellow); }
-    .voice-console.listening .voice-wave span { animation: ustWave .8s ease-in-out infinite alternate; }
-    .voice-console.listening .voice-wave span:nth-child(2) { animation-delay: .12s; }
-    .voice-console.listening .voice-wave span:nth-child(3) { animation-delay: .24s; }
-    .voice-console.listening .voice-wave span:nth-child(4) { animation-delay: .36s; }
-    .voice-action { border: 0; border-radius: 999px; padding: 11px 16px; background: var(--ust-blue); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-    .voice-action:hover { background: var(--ust-navy); }
+    .message-input-form:focus-within { border-color: var(--ust-blue-light); box-shadow: 0 0 0 3px rgba(96, 165, 250, .18); }
+    .message-input {
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        padding: 8px 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--ust-ink);
+        font: inherit;
+        font-size: 15px;
+    }
+    .message-input::placeholder { color: #64748b; }
     .microphone-button {
         position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 52px;
-        height: 52px;
-        flex: 0 0 52px;
-        border: 2px solid var(--ust-navy);
+        width: 48px;
+        height: 48px;
+        flex: 0 0 48px;
+        border: 0;
         border-radius: 50%;
-        background: #ffffff;
-        color: var(--ust-navy);
+        background: var(--ust-blue);
+        color: #ffffff;
         cursor: pointer;
         transition: color .2s ease, border-color .2s ease, background-color .2s ease, transform .2s ease;
     }
-    .microphone-button:hover { transform: translateY(-2px); background: var(--ust-surface); }
-    .microphone-button.is-listening { border-color: var(--ust-yellow); background: var(--ust-navy); color: var(--ust-yellow); animation: ustMicPulse 1.15s ease-in-out infinite; }
+    .microphone-button:hover { transform: translateY(-2px); background: var(--ust-navy); }
+    .microphone-button.is-listening { border: 2px solid var(--ust-yellow); background: var(--ust-navy); color: var(--ust-yellow); animation: ustMicPulse 1.15s ease-in-out infinite; }
     .microphone-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .voice-console.listening .microphone-button::after { content: ""; position: absolute; inset: -7px; border: 2px solid rgba(250, 204, 21, .55); border-radius: 50%; animation: ustMicRing 1.15s ease-out infinite; }
 
-    @keyframes ustRobotFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-    @keyframes ustRobotListen { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-    @keyframes ustRobotThink { 0%,100% { transform: rotate(0); } 50% { transform: rotate(3deg); } }
-    @keyframes ustRobotSpeak { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px) scale(1.03); } }
-    @keyframes ustWave { to { height: 18px; } }
     @keyframes ustMicPulse { 50% { box-shadow: 0 0 0 5px rgba(250, 204, 21, .2); } }
     @keyframes ustMicRing { 0% { transform: scale(.8); opacity: .8; } 100% { transform: scale(1.15); opacity: 0; } }
 
@@ -1772,12 +1764,22 @@
         }
 
         .voice-console {
-            flex-wrap: wrap;
             padding: 14px;
         }
 
-        .voice-console-copy { min-width: 150px; flex: 1; }
-        .voice-action { width: 100%; }
+        .message-input-form {
+            flex-basis: 100%;
+            width: 100%;
+            max-width: none;
+            height: 54px;
+            padding-left: 16px;
+        }
+
+        .microphone-button {
+            width: 44px;
+            height: 44px;
+            flex-basis: 44px;
+        }
     }
 
 </style>
@@ -1859,31 +1861,16 @@
             </div>
 
             <div id="voiceConsole" class="voice-console" aria-live="polite">
-                <button id="robotButton" class="robot-button" type="button" aria-label="Start United Soft Tech AI Assistant">
-                    <svg class="robot-shell" viewBox="0 0 120 120" aria-hidden="true">
-                        <circle class="robot-ring" cx="60" cy="60" r="53" />
-                        <rect x="27" y="30" width="66" height="58" rx="22" fill="#ffffff" stroke="#1e3a8a" stroke-width="4" />
-                        <path d="M60 30V20" stroke="#1e40af" stroke-width="4" stroke-linecap="round" />
-                        <circle cx="60" cy="17" r="5" fill="#facc15" />
-                        <circle class="robot-eye" cx="46" cy="56" r="6" />
-                        <circle class="robot-eye" cx="74" cy="56" r="6" />
-                        <path class="robot-mouth" d="M47 72 Q60 82 73 72" fill="none" stroke-width="4" stroke-linecap="round" />
-                        <path d="M27 58H20M93 58H100" stroke="#60a5fa" stroke-width="4" stroke-linecap="round" />
-                        <path d="M43 88V98M77 88V98" stroke="#1e40af" stroke-width="5" stroke-linecap="round" />
-                    </svg>
-                </button>
-                <div class="voice-console-copy">
-                    <div class="voice-console-title">Talk to your AI Assistant</div>
-                    <div id="voiceStatus" class="voice-status">Tap the robot or microphone to speak</div>
-                    <div class="voice-wave" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <div id="messageInputForm" class="message-input-form" role="form">
+                    <input id="messageInput" class="message-input" type="text" placeholder="Type your message..." autocomplete="off" aria-label="Type your message" />
+                    <button id="voiceButton" class="microphone-button" type="button" title="Start voice input" aria-label="Start voice input">
+                        <svg class="microphone-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+                            <path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path>
+                            <path d="M12 17.5V21M8.5 21h7"></path>
+                        </svg>
+                    </button>
                 </div>
-                <button id="voiceButton" class="microphone-button" type="button" title="Start voice input" aria-label="Start voice input">
-                    <svg class="microphone-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="9" y="3" width="6" height="11" rx="3"></rect>
-                        <path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path>
-                        <path d="M12 17.5V21M8.5 21h7"></path>
-                    </svg>
-                </button>
             </div>
 
         </div>
@@ -2994,15 +2981,12 @@
     }
 
     function setRobotState(state, statusText) {
-        var robot = document.getElementById("robotButton");
         var consoleElement = document.getElementById("voiceConsole");
         var microphone = document.getElementById("voiceButton");
         var status = document.getElementById("voiceStatus");
-        if (robot) {
-            robot.className = "robot-button state-" + state;
-        }
         if (consoleElement) {
             consoleElement.classList.toggle("listening", state === "listening");
+            consoleElement.classList.toggle("state-thinking", state === "thinking");
         }
         if (microphone) {
             microphone.classList.toggle("is-listening", state === "listening");
@@ -3015,7 +2999,7 @@
 
     function speakResponse(message) {
         if (!window.speechSynthesis || !message) {
-            setRobotState("idle", "Tap the robot or microphone to speak");
+            setRobotState("idle");
             return;
         }
         window.speechSynthesis.cancel();
@@ -3024,7 +3008,7 @@
         utterance.lang = "en-IN";
         utterance.rate = 0.96;
         utterance.onstart = function () { setRobotState("speaking", "Speaking"); };
-        utterance.onend = function () { setRobotState("idle", "Tap the robot or microphone to speak"); };
+        utterance.onend = function () { setRobotState("idle"); };
         utterance.onerror = function () { setRobotState("idle", "Voice playback is unavailable"); };
         window.speechSynthesis.speak(utterance);
     }
@@ -3073,8 +3057,8 @@
         };
         recognition.onend = function () {
             recognition = null;
-            if (document.getElementById("robotButton").className.indexOf("state-thinking") === -1) {
-                setRobotState("idle", "Tap the robot or microphone to speak");
+            if (!document.getElementById("voiceConsole").classList.contains("state-thinking")) {
+                setRobotState("idle");
             }
         };
         try { recognition.start(); } catch (error) {
@@ -3086,18 +3070,34 @@
 
     document.addEventListener("DOMContentLoaded", function () {
         var voiceButton = document.getElementById("voiceButton");
-        var robotButton = document.getElementById("robotButton");
+        var messageInputForm = document.getElementById("messageInputForm");
+        var messageInput = document.getElementById("messageInput");
+
+        function submitMessage() {
+            var value = messageInput.value.trim();
+            if (!value) {
+                return;
+            }
+            addUserMessage(value);
+            messageInput.value = "";
+            respond(function () { handleChatInput(value); });
+            messageInput.focus();
+        }
+
         if (voiceButton) {
             voiceButton.onclick = startVoiceInput;
         }
-        if (robotButton) {
-            robotButton.onclick = function () {
-                if (!greetingShown) {
-                    greetFromRobot();
-                    return;
+        if (messageInputForm && messageInput) {
+            messageInputForm.addEventListener("submit", function (event) {
+                event.preventDefault();
+                submitMessage();
+            });
+            messageInput.addEventListener("keydown", function (event) {
+                if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
+                    submitMessage();
                 }
-                speakResponse(greetingText);
-            };
+            });
         }
     });
 
@@ -4081,8 +4081,7 @@
         { key: 1, label: "Course" },
         { key: 2, label: "Details" },
         { key: 3, label: "Review" },
-        { key: 4, label: "Payment" },
-        { key: 5, label: "Done" }
+        { key: 4, label: "Done" }
     ];
 
     var enrollmentState = null;
@@ -4111,55 +4110,14 @@
                 college: "",
                 department: "",
                 year: "",
-                studentId: "",
                 message: ""
             },
-
-            paymentMethod: "",
-
-            paymentError: "",
-
-            reference: "",
 
             busy: false
 
         };
 
     }
-
-    function getCourseFee(course) {
-
-        /*
-         * Only use a fee that already exists in the frontend
-         * course data. None is invented here.
-         */
-
-        if (
-            course &&
-            typeof course.fee !== "undefined" &&
-            course.fee !== null &&
-            String(course.fee).trim() !== ""
-        ) {
-
-            return String(course.fee);
-
-        }
-
-        return null;
-
-    }
-
-    function generateEnrollmentReference() {
-
-        return (
-            "DEMO-" +
-            Date.now().toString(36).toUpperCase() +
-            "-" +
-            Math.floor(Math.random() * 9000 + 1000)
-        );
-
-    }
-
 
     /* ------------------------------------------
        OPEN / CLOSE
@@ -4257,11 +4215,7 @@
                 break;
 
             case 4:
-                html = buildEnrollmentStep4();
-                break;
-
-            case 5:
-                html = buildEnrollmentStep5();
+                html = buildEnquiryConfirmation();
                 break;
 
             default:
@@ -4362,12 +4316,6 @@
 
         var course = enrollmentState.course || {};
 
-        var fee = getCourseFee(course);
-
-        var feeText = fee
-            ? escapeHtml(fee)
-            : "Fee to be announced";
-
         return "<div class='enroll-section-title'>Confirm Course</div>" +
 
             "<div class='enroll-summary-card'>" +
@@ -4390,11 +4338,6 @@
                 enrollSummaryRow(
                     "Learning Level",
                     escapeHtml(enrollmentState.level || "")
-                ) +
-
-                enrollSummaryRow(
-                    "Course Fee",
-                    feeText
                 ) +
 
             "</div>" +
@@ -4446,6 +4389,25 @@
 
         }
 
+        var departments = [
+            "Student",
+            "Others"
+        ];
+
+        var departmentOptions =
+            "<option value=''>Select an Option</option>";
+
+        for (var j = 0; j < departments.length; j++) {
+
+            departmentOptions +=
+                "<option value='" + escapeHtml(departments[j]) + "'" +
+                    (d.department === departments[j] ? " selected" : "") +
+                    ">" +
+                    escapeHtml(departments[j]) +
+                "</option>";
+
+        }
+
         return "<div class='enroll-section-title'>Student Details</div>" +
 
             enrollField("Full Name *", "enrollFullName", "text",
@@ -4460,8 +4422,13 @@
             enrollField("College / Institution Name *", "enrollCollege", "text",
                 d.college, "Enter your college or institution") +
 
-            enrollField("Department / Branch *", "enrollDepartment", "text",
-                d.department, "Enter your department or branch") +
+            "<div class='enroll-field'>" +
+                "<label class='enroll-label'>Are you a Student or Other?</label>" +
+                "<select id='enrollDepartment' class='enroll-select'>" +
+                    departmentOptions +
+                "</select>" +
+                "<div class='enroll-error' id='enrollDepartmentError'></div>" +
+            "</div>" +
 
             "<div class='enroll-field'>" +
                 "<label class='enroll-label'>Current Year of Study *</label>" +
@@ -4470,10 +4437,6 @@
                 "</select>" +
                 "<div class='enroll-error' id='enrollYearError'></div>" +
             "</div>" +
-
-            enrollField("Student ID / Register Number (optional)",
-                "enrollStudentId", "text",
-                d.studentId, "Enter your student ID or register number") +
 
             "<div class='enroll-field'>" +
                 "<label class='enroll-label'>Additional Message (optional)</label>" +
@@ -4518,7 +4481,6 @@
         d.college = val("enrollCollege");
         d.department = val("enrollDepartment");
         d.year = val("enrollYear");
-        d.studentId = val("enrollStudentId");
 
         var msg = document.getElementById("enrollMessage");
         d.message = msg ? msg.value.trim() : "";
@@ -4579,7 +4541,7 @@
         }
 
         if (d.department === "") {
-            setEnrollError("enrollDepartmentError", "Department / branch is required");
+            setEnrollError("enrollDepartmentError", "Please select whether you are a Student or Other");
             ok = false;
         }
 
@@ -4603,19 +4565,13 @@
 
         var d = enrollmentState.details;
 
-        var fee = getCourseFee(course);
-
         var studentRows =
             enrollSummaryRow("Full Name", escapeHtml(d.fullName)) +
             enrollSummaryRow("Email", escapeHtml(d.email)) +
             enrollSummaryRow("Mobile", escapeHtml(d.mobile)) +
             enrollSummaryRow("College", escapeHtml(d.college)) +
-            enrollSummaryRow("Department", escapeHtml(d.department)) +
+            enrollSummaryRow("Role", escapeHtml(d.department)) +
             enrollSummaryRow("Year of Study", escapeHtml(d.year));
-
-        if (d.studentId !== "") {
-            studentRows += enrollSummaryRow("Student ID", escapeHtml(d.studentId));
-        }
 
         if (d.message !== "") {
             studentRows += enrollSummaryRow("Message", escapeHtml(d.message));
@@ -4632,11 +4588,6 @@
                 enrollSummaryRow("Duration", escapeHtml(course.duration || "")) +
 
                 enrollSummaryRow("Learning Level", escapeHtml(enrollmentState.level || "")) +
-
-                enrollSummaryRow(
-                    "Course Fee",
-                    fee ? escapeHtml(fee) : "Fee to be announced"
-                ) +
 
             "</div>" +
 
@@ -4655,7 +4606,7 @@
 
                 "<button type='button' class='enroll-btn enroll-btn-primary' " +
                     "onclick='goToEnrollmentStep(4)'>" +
-                    "Proceed to Payment" +
+                    "Enquiry" +
                 "</button>" +
 
             "</div>";
@@ -4664,251 +4615,26 @@
 
 
     /* ------------------------------------------
-       STEP 4 - DEMO PAYMENT
+       STEP 4 - ENQUIRY CONFIRMATION
        ------------------------------------------ */
 
-    function buildEnrollmentStep4() {
-
-        var course = enrollmentState.course || {};
-
-        var fee = getCourseFee(course);
-
-        var header =
-            "<div class='enroll-section-title'>Demo Payment</div>" +
-
-            "<div class='enroll-summary-card'>" +
-
-                enrollSummaryRow("Course", escapeHtml(course.name || "")) +
-
-                enrollSummaryRow(
-                    "Amount",
-                    fee ? escapeHtml(fee) : "Fee to be announced"
-                ) +
-
-            "</div>";
-
-        /*
-         * When no fee exists in the frontend data we must NOT invent
-         * an amount or simulate a successful payment.
-         */
-
-        if (!fee) {
-
-            return header +
-
-                "<div class='enroll-note'>" +
-                    "<strong>Fee confirmation required.</strong> " +
-                    "The course fee is not available in the frontend data, " +
-                    "so this demo cannot show an amount or simulate a payment. " +
-                    "Please return to the enrollment summary." +
-                "</div>" +
-
-                "<div class='enroll-actions'>" +
-
-                    "<button type='button' class='enroll-btn enroll-btn-secondary' " +
-                        "onclick='goToEnrollmentStep(3)'>" +
-                        "Back to Summary" +
-                    "</button>" +
-
-                "</div>";
-
-        }
-
-        var methods = [
-            "UPI",
-            "Credit / Debit Card",
-            "Net Banking"
-        ];
-
-        var optionsHtml = "";
-
-        for (var i = 0; i < methods.length; i++) {
-
-            var selected =
-                enrollmentState.paymentMethod === methods[i]
-                    ? " selected"
-                    : "";
-
-            optionsHtml +=
-                "<label class='enroll-payment-option" + selected + "'>" +
-                    "<input type='radio' name='enrollPayment' " +
-                        (enrollmentState.paymentMethod === methods[i]
-                            ? "checked "
-                            : "") +
-                        "onclick='selectPaymentMethod(\"" +
-                            escapeHtml(methods[i]) +
-                        "\")' />" +
-                    escapeHtml(methods[i]) +
-                "</label>";
-
-        }
-
-        var errorHtml = enrollmentState.paymentError
-            ? "<div class='enroll-error' style='margin-bottom:12px;'>" +
-                escapeHtml(enrollmentState.paymentError) +
-              "</div>"
-            : "";
-
-        return header +
-
-            "<div class='enroll-note'>" +
-                "This is a <strong>demo payment screen</strong>. No real payment " +
-                "gateway is connected. Do not enter real card numbers, CVV, UPI PIN " +
-                "or banking passwords. No credentials are collected or stored." +
-            "</div>" +
-
-            "<div class='enroll-payment-options'>" +
-                optionsHtml +
-            "</div>" +
-
-            errorHtml +
-
-            "<div class='enroll-actions'>" +
-
-                "<button type='button' class='enroll-btn enroll-btn-secondary' " +
-                    "onclick='goToEnrollmentStep(3)'>" +
-                    "Back" +
-                "</button>" +
-
-                "<button type='button' class='enroll-btn enroll-btn-primary' " +
-                    "onclick='simulatePayment()'>" +
-                    "Simulate Payment" +
-                "</button>" +
-
-            "</div>";
-
-    }
-
-    function selectPaymentMethod(method) {
-
-        if (!enrollmentState || enrollmentState.busy) {
-            return;
-        }
-
-        enrollmentState.paymentMethod = method;
-
-        enrollmentState.paymentError = "";
-
-        renderEnrollment();
-
-    }
-
-    function simulatePayment() {
-
-        if (!enrollmentState || enrollmentState.busy) {
-            return;
-        }
-
-        var fee = getCourseFee(enrollmentState.course);
-
-        /*
-         * Never simulate a successful paid transaction without a known fee.
-         */
-
-        if (!fee) {
-            return;
-        }
-
-        if (enrollmentState.paymentMethod === "") {
-
-            enrollmentState.paymentError =
-                "Please select a payment method to continue.";
-
-            renderEnrollment();
-
-            return;
-
-        }
-
-        enrollmentState.paymentError = "";
-
-        enrollmentState.busy = true;
-
-        var body = document.getElementById("enrollBody");
-
-        if (body) {
-
-            body.innerHTML =
-                "<div class='enroll-processing'>" +
-                    "<div class='enroll-spinner'></div>" +
-                    "<div>Processing your demo payment...</div>" +
-                    "<div class='enroll-note' style='margin-bottom:0;'>" +
-                        "Demo only \u2014 no real money is transferred." +
-                    "</div>" +
-                "</div>";
-
-        }
-
-        setTimeout(function () {
-
-            if (!enrollmentState) {
-                return;
-            }
-
-            enrollmentState.busy = false;
-
-            enrollmentState.reference =
-                generateEnrollmentReference();
-
-            enrollmentState.step = 5;
-
-            renderEnrollment();
-
-        }, 1800);
-
-    }
-
-
-    /* ------------------------------------------
-       STEP 5 - DEMO CONFIRMATION
-       ------------------------------------------ */
-
-    function buildEnrollmentStep5() {
-
-        var course = enrollmentState.course || {};
-
-        var d = enrollmentState.details;
-
-        var fee = getCourseFee(course);
-
-        var rows =
-            enrollSummaryRow("Student Name", escapeHtml(d.fullName)) +
-            enrollSummaryRow("Course", escapeHtml(course.name || "")) +
-            enrollSummaryRow("Domain", escapeHtml(enrollmentState.domain || "")) +
-            enrollSummaryRow("Learning Level", escapeHtml(enrollmentState.level || "")) +
-            enrollSummaryRow("Duration", escapeHtml(course.duration || "")) +
-            enrollSummaryRow(
-                "Course Fee",
-                fee ? escapeHtml(fee) : "Fee to be announced"
-            ) +
-            enrollSummaryRow(
-                "Enrollment Reference",
-                escapeHtml(enrollmentState.reference)
-            );
+    function buildEnquiryConfirmation() {
 
         return "<div class='enroll-result'>" +
 
-            "<div class='enroll-result-icon'>\u2713</div>" +
+            "<div class='enroll-result-icon' style='background:#1e40af; color:#ffffff;'>\u2713</div>" +
 
-            "<div class='enroll-result-title'>Demo Enrollment Completed!</div>" +
+            "<div class='enroll-result-title'>Enquiry Submitted Successfully</div>" +
 
-            "<div class='enroll-badge'>Demo Only \u2014 No Real Payment</div>" +
-
-            "<div class='enroll-summary-card' style='text-align:left;'>" +
-                rows +
-            "</div>" +
-
-            "<div class='enroll-note' style='text-align:left;'>" +
-                "This is a frontend demonstration only. You have not been " +
-                "officially enrolled, no data was saved to a server, and no " +
-                "payment was received." +
+            "<div class='enroll-note' style='text-align:left; background:#eff6ff; border-color:#dbeafe; color:#1e3a8a;'>" +
+                "Your details have been submitted successfully. Thank you for your interest in our course! Our team will contact you soon with further details." +
             "</div>" +
 
             "<div class='enroll-actions'>" +
 
                 "<button type='button' class='enroll-btn enroll-btn-primary' " +
                     "onclick='enrollBackToChatbot()'>" +
-                    "Back to Chatbot" +
+                    "OK" +
                 "</button>" +
 
             "</div>" +
