@@ -2314,7 +2314,7 @@
 
                 {
                     name: "Embedded Systems",
-                    domain: "CIRCUIT",
+                    domain: "Circuit",
                     level: "Beginner",
                     duration: "3 Months",
                     description:
@@ -2325,7 +2325,7 @@
 
                 {
                     name: "PCB Workshop \u2013 Real Time Techniques",
-                    domain: "CIRCUIT",
+                    domain: "Circuit",
                     level: "Beginner",
                     duration: "1 Month",
                     description:
@@ -2340,8 +2340,8 @@
 
                 {
                     name: "PCB & Circuit Design",
-                    domain: "CIRCUIT",
-                    level: "Intermediate",
+                    domain: "Circuit",
+                    level: "Moderate",
                     duration: "3 Months",
                     description:
                         "Intermediate PCB and circuit design course focusing on circuit understanding, schematic design, basic PCB layout and simulation.",
@@ -2355,7 +2355,7 @@
 
                 {
                     name: "PCB & Circuit Design",
-                    domain: "CIRCUIT",
+                    domain: "Circuit",
                     level: "Advanced",
                     duration: "3 Months",
                     description:
@@ -2366,7 +2366,7 @@
 
                 {
                     name: "PLC & SCADA",
-                    domain: "CIRCUIT",
+                    domain: "Circuit",
                     level: "Advanced",
                     duration: "3 Months",
                     description:
@@ -2377,7 +2377,7 @@
 
                 {
                     name: "LabVIEW",
-                    domain: "CIRCUIT",
+                    domain: "Circuit",
                     level: "Advanced",
                     duration: "3 Months",
                     description:
@@ -2388,7 +2388,7 @@
 
                 {
                     name: "Embedded Systems",
-                    domain: "CIRCUIT",
+                    domain: "Circuit",
                     level: "Advanced",
                     duration: "6 Months",
                     description:
@@ -2399,7 +2399,7 @@
 
                 {
                     name: "VLSI Design",
-                    domain: "CIRCUIT",
+                    domain: "Circuit",
                     level: "Advanced",
                     duration: "3 Months",
                     description:
@@ -2410,7 +2410,7 @@
 
                 {
                     name: "MATLAB",
-                    domain: "CIRCUIT",
+                    domain: "Circuit",
                     level: "Advanced",
                     duration: "4 Months",
                     description:
@@ -2707,58 +2707,49 @@
         var normalized = value.toLowerCase();
         var domains = getAvailableDomains();
         var matchedDomain = null;
+        var normalizedValue = normalizeCourseText(value);
         var matchedCourses = findCoursesByQuestion(normalized);
 
-        if (matchedCourses.length > 0) {
-            if (isCourseQuestion(normalized)) {
-                selectedCourse = matchedCourses[0].course;
-                selectedCourseId = matchedCourses[0].id;
-                activeDomain = matchedCourses[0].domain;
+        for (var i = 0; i < domains.length; i++) {
+            if (normalizedValue === normalizeCourseText(domains[i])) {
+                matchedDomain = domains[i];
+                break;
             }
+        }
 
-            if (isLevelQuestion(normalized)) {
-                var levelCourse = matchedCourses[0];
-                activeDomain = levelCourse.domain;
-                selectedCourse = levelCourse.course;
-                selectedCourseId = getCourseId(levelCourse.course, levelCourse.domain, levelCourse.level);
-                addBotMessage("The available learning levels for <b>" + escapeHtml(levelCourse.course.name) +
-                    "</b> are shown below.");
-                showLevelPanel(levelCourse.domain, levelCourse.course.name);
-                return;
-            }
+        if (matchedCourses.length > 0 && !matchedDomain) {
+            clearCourseSearchResults();
+            selectedCourse = null;
+            selectedCourseId = null;
+            selectedLevel = null;
+            activeDomain = matchedCourses[0].domain;
 
-            if (isDurationQuestion(normalized)) {
-                var durationCourse = selectedCourse || matchedCourses[0].course;
+            if (isDurationQuestion(normalized) && matchedCourses.length === 1) {
+                var durationCourse = matchedCourses[0].course;
                 addBotMessage(buildCourseDurationResponse({ course: durationCourse }));
+                showCourseSearchResults(matchedCourses, value);
                 return;
             }
 
-            if (isModulesQuestion(normalized)) {
-                var moduleCourse = selectedCourse || matchedCourses[0].course;
+            if (isModulesQuestion(normalized) && matchedCourses.length === 1) {
+                var moduleCourse = matchedCourses[0].course;
                 addBotMessage("Module information is not available in the current course records for <b>" +
                     escapeHtml(moduleCourse.name) + "</b>. Please use the course details link for the latest syllabus.");
+                showCourseSearchResults(matchedCourses, value);
                 return;
             }
 
-            if (matchedCourses.length > 1) {
-                addBotMessage("Yes! We found <b>" + matchedCourses.length +
-                    "</b> matching course options at United Soft Tech. Please select the course you want to explore.");
-                showCourseMatches(matchedCourses);
-                return;
-            }
-
-            var exactMatch = matchedCourses[0];
-            activeDomain = exactMatch.domain;
-            selectedCourse = exactMatch.course;
-            selectedCourseId = getCourseId(exactMatch.course, exactMatch.domain, exactMatch.level);
-            addBotMessage("Yes! <b>" + escapeHtml(exactMatch.course.name) +
-                "</b> is available at United Soft Tech. Here are the available course options.");
-            showCourseMatches(matchedCourses);
+            addBotMessage("Showing <b>" + matchedCourses.length +
+                "</b> matching course option" + (matchedCourses.length > 1 ? "s" : "") +
+                " for <b>" + escapeHtml(value) + "</b>. Available levels are shown below.");
+            showCourseSearchResults(matchedCourses, value);
             return;
         }
 
-        if (isCourseAvailabilityQuestion(normalized)) {
-            addBotMessage("Sorry, the requested course is not currently available in the existing United Soft Tech course records.");
+        if (isCourseAvailabilityQuestion(normalized) || isCourseQuestion(normalized)) {
+            clearCourseSearchResults();
+            addBotMessage("Sorry, no matching course was found for <b>" + escapeHtml(value) +
+                "</b> in the existing United Soft Tech course records. Please try another course name.");
             return;
         }
 
@@ -2780,6 +2771,9 @@
 
         if (matchedDomain) {
             activeDomain = matchedDomain;
+            selectedCourse = null;
+            selectedCourseId = null;
+            selectedLevel = null;
             addBotMessage("Great choice! Please select your learning level for <b>" +
                 escapeHtml(matchedDomain) + "</b>.");
             showLevelPanel(matchedDomain);
@@ -2795,6 +2789,9 @@
         }
 
         if (activeDomain && requestedLevel) {
+            selectedCourse = null;
+            selectedCourseId = null;
+            selectedLevel = requestedLevel;
             addBotMessage("Showing <b>" + escapeHtml(requestedLevel) +
                 "</b> courses in <b>" + escapeHtml(activeDomain) + "</b>.");
             showLevelCourses(activeDomain, requestedLevel);
@@ -2845,26 +2842,30 @@
         var matches = [];
         var seen = {};
         var questionWords = question.split(" ");
-        var stopWords = { "is": true, "the": true, "a": true, "an": true, "course": true, "program": true, "available": true, "do": true, "you": true, "have": true, "offer": true, "training": true, "tell": true, "me": true, "about": true, "what": true, "levels": true, "level": true, "for": true, "in": true, "of": true, "show": true, "duration": true, "modules": true, "module": true, "please": true };
+        var stopWords = { "is": true, "the": true, "a": true, "an": true, "course": true, "courses": true, "program": true, "available": true, "do": true, "you": true, "have": true, "offer": true, "training": true, "tell": true, "me": true, "about": true, "what": true, "levels": true, "level": true, "for": true, "in": true, "of": true, "show": true, "duration": true, "modules": true, "module": true, "please": true, "i": true, "want": true, "to": true, "learn": true, "related": true, "any": true, "all": true, "some": true, "provide": true, "details": true, "info": true, "information": true, "there": true, "can": true, "find": true, "need": true, "on": true };
+        var meaningfulWords = questionWords.filter(function (word) { return word.length > 1 && !stopWords[word]; });
 
         for (var i = 0; i < catalogue.length; i++) {
             var item = catalogue[i];
             var name = normalizeCourseText(item.course.name);
             var domain = normalizeCourseText(item.domain);
             var nameWords = name.split(" ").filter(function (word) { return word.length > 1; });
-            var meaningfulWords = questionWords.filter(function (word) { return word.length > 1 && !stopWords[word]; });
             var matchedWordCount = 0;
             for (var wordIndex = 0; wordIndex < meaningfulWords.length; wordIndex++) {
-                if (nameWords.indexOf(meaningfulWords[wordIndex]) !== -1 || name.indexOf(meaningfulWords[wordIndex]) !== -1) {
+                var qWord = meaningfulWords[wordIndex];
+                if (name.indexOf(qWord) !== -1 || domain.indexOf(qWord) !== -1) {
                     matchedWordCount++;
                 }
             }
 
-            var directNameMatch = question.indexOf(name) !== -1 || name.indexOf(question) !== -1;
-            var domainMatch = question.indexOf(domain) !== -1 && isDomainCourseQuestion(question);
-            var minimumMatch = nameWords.length > 1 ? Math.min(2, nameWords.length) : 1;
+            var directNameMatch = !!name && (question.indexOf(name) !== -1 || name.indexOf(question) !== -1);
+            var domainMatch = !!domain && question.indexOf(domain) !== -1 && isDomainCourseQuestion(question);
+            var significantNameWords = nameWords.filter(function (word) {
+                return ["and", "for", "the", "with", "using", "basic", "basics", "advanced", "intermediate", "beginner", "moderate", "real", "time", "to"].indexOf(word) === -1;
+            });
+            var minimumMatch = significantNameWords.length > 1 ? Math.min(2, significantNameWords.length) : 1;
             var requiredMatch = Math.min(minimumMatch, Math.max(1, meaningfulWords.length));
-            if ((directNameMatch || domainMatch || matchedWordCount >= requiredMatch) && isCourseQuestion(question)) {
+            if (directNameMatch || domainMatch || (meaningfulWords.length > 0 && matchedWordCount >= requiredMatch)) {
                 if (!seen[item.id]) {
                     seen[item.id] = true;
                     matches.push(item);
@@ -2886,21 +2887,77 @@
         return matches.length > 0 ? matches[0] : null;
     }
 
-    function showCourseMatches(matches) {
-        var container = document.createElement("div");
-        container.className = "course-container course-match-container";
-        var heading = document.createElement("div");
-        heading.className = "course-heading";
-        heading.textContent = "Matching Course Options";
-        container.appendChild(heading);
-        var list = document.createElement("div");
-        list.className = "it-course-list";
-        for (var i = 0; i < matches.length; i++) {
-            createMatchedCourseButton(matches[i], list);
+    function clearCourseSearchResults() {
+        var existing = chatContent.querySelectorAll("[data-course-search='true']");
+        for (var i = 0; i < existing.length; i++) {
+            if (existing[i].parentNode) {
+                existing[i].parentNode.removeChild(existing[i]);
+            }
         }
-        container.appendChild(list);
-        chatContent.appendChild(container);
+    }
+
+    function showCourseSearchResults(matches, queryText) {
+        clearCourseSearchResults();
+
+        var grouped = { "Beginner": [], "Moderate": [], "Advanced": [] };
+        var order = ["Beginner", "Moderate", "Advanced"];
+        var seen = {};
+
+        for (var i = 0; i < matches.length; i++) {
+            var item = matches[i];
+            var level = item.level;
+            if (!grouped[level]) {
+                grouped[level] = [];
+                order.push(level);
+            }
+            var key = item.id;
+            if (!seen[key]) {
+                seen[key] = true;
+                grouped[level].push(item);
+            }
+        }
+
+        for (var g = 0; g < order.length; g++) {
+            var levelName = order[g];
+            var levelMatches = grouped[levelName] || [];
+            if (!levelMatches.length) {
+                continue;
+            }
+
+            var container = document.createElement("div");
+            container.className = "course-container course-match-container";
+            container.setAttribute("data-course-search", "true");
+            container.setAttribute("data-level", levelName);
+
+            var heading = document.createElement("div");
+            heading.className = "course-heading";
+            heading.textContent = levelName + " Level \u2013 Matching Courses";
+            container.appendChild(heading);
+
+            var list = document.createElement("div");
+            list.className = "it-course-list";
+
+            for (var j = 0; j < levelMatches.length; j++) {
+                createMatchedCourseButton(levelMatches[j], list);
+            }
+
+            container.appendChild(list);
+            chatContent.appendChild(container);
+        }
+
+        if (!chatContent.querySelector("[data-course-search='true']")) {
+            showNotice("No matching courses found for \"" + (queryText || "your search") + "\". Please try another course name.");
+            var notice = chatContent.lastChild;
+            if (notice && notice.setAttribute) {
+                notice.setAttribute("data-course-search", "true");
+            }
+        }
+
         scrollToBottom();
+    }
+
+    function showCourseMatches(matches) {
+        showCourseSearchResults(matches, "");
     }
 
     function createMatchedCourseButton(match, list) {
@@ -2916,10 +2973,10 @@
             activeDomain = match.domain;
             selectedCourse = match.course;
             selectedCourseId = match.id;
-            selectedLevel = null;
+            selectedLevel = match.level;
             handleOptionSelection(match.course.name + " (" + match.level + ")", function () {
-                addBotMessage("You selected <b>" + escapeHtml(match.course.name) + "</b>. Please select an available learning level.");
-                showLevelPanel(match.domain, match.course.name);
+                addBotMessage("Here are the details for <b>" + escapeHtml(match.course.name) + "</b> (" + escapeHtml(match.level) + ").");
+                showCourseDetails(match.course, match.domain, match.level);
             });
         };
         list.appendChild(button);
@@ -3285,6 +3342,9 @@
 
             markSelected(button);
             activeDomain = domainName;
+            selectedCourse = null;
+            selectedCourseId = null;
+            selectedLevel = null;
 
 
             /*
@@ -3317,6 +3377,11 @@
          * Reuse an existing level panel for the same domain
          * so level options are never duplicated.
          */
+
+        if (!courseName) {
+            selectedCourse = null;
+            selectedCourseId = null;
+        }
 
         var courseKey = courseName || "";
         var existingPanel =
@@ -3360,15 +3425,33 @@
 
         var levels = [];
         var domainCourses = courseData[domainName] || {};
+        var levelOrder = ["Beginner", "Moderate", "Advanced"];
         var levelNames = Object.keys(domainCourses);
+        for (var orderIndex = 0; orderIndex < levelOrder.length; orderIndex++) {
+            var orderedLevel = levelOrder[orderIndex];
+            if (courseName) {
+                var matchedLevelCourses = domainCourses[orderedLevel] || [];
+                for (var courseIndex = 0; courseIndex < matchedLevelCourses.length; courseIndex++) {
+                    if (matchedLevelCourses[courseIndex].name === courseName) {
+                        levels.push(orderedLevel);
+                        break;
+                    }
+                }
+            } else {
+                levels.push(orderedLevel);
+            }
+        }
         for (var levelIndex = 0; levelIndex < levelNames.length; levelIndex++) {
             var levelName = levelNames[levelIndex];
+            if (levels.indexOf(levelName) !== -1 || levelName === "notice") {
+                continue;
+            }
             var levelCourses = domainCourses[levelName] || [];
-            if (!courseName && levelCourses.length > 0) {
+            if (!courseName && Object.prototype.toString.call(levelCourses) === "[object Array]") {
                 levels.push(levelName);
             }
-            for (var courseIndex = 0; courseIndex < levelCourses.length; courseIndex++) {
-                if (courseName && levelCourses[courseIndex].name === courseName) {
+            for (var extraCourseIndex = 0; extraCourseIndex < levelCourses.length; extraCourseIndex++) {
+                if (courseName && levelCourses[extraCourseIndex].name === courseName) {
                     levels.push(levelName);
                     break;
                 }
@@ -3642,9 +3725,12 @@
 
         var levelNames = Object.keys(domainCourses);
         for (var i = 0; i < levelNames.length; i++) {
+            if (levelNames[i] === "notice") {
+                continue;
+            }
             var list = domainCourses[levelNames[i]];
 
-            if (list && list.length > 0) {
+            if (Object.prototype.toString.call(list) === "[object Array]" && list.length > 0) {
                 return true;
             }
 
