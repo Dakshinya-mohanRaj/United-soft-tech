@@ -205,6 +205,28 @@
         min-height: 0;
     }
 
+    @keyframes mascotFloat {
+        0%, 100% { transform: translate3d(0, 0, 0); }
+        25% { transform: translate3d(1.5px, -5px, 0); }
+        50% { transform: translate3d(0, -10px, 0); }
+        75% { transform: translate3d(-1.5px, -5px, 0); }
+    }
+
+    @keyframes mascotHaloPulse {
+        0%, 100% { opacity: 0.35; transform: scale(0.98); }
+        50% { opacity: 0.7; transform: scale(1.03); }
+    }
+
+    @keyframes mascotRingSpin {
+        from { transform: translateX(-50%) rotate(0deg); }
+        to { transform: translateX(-50%) rotate(360deg); }
+    }
+
+    @keyframes mascotRingGlow {
+        0%, 100% { opacity: 0.35; }
+        50% { opacity: 0.65; }
+    }
+
     .assistant-mascot {
         flex: 0 0 auto;
         display: flex;
@@ -213,18 +235,96 @@
         width: clamp(190px, 21vw, 310px);
         max-height: calc(100vh - 170px);
         pointer-events: none;
+        position: relative;
+    }
+
+    .mascot-float {
+        position: relative;
+        display: block;
+        width: 100%;
+        transform: translate3d(0, 0, 0);
+        animation: mascotFloat 9s ease-in-out infinite;
+        will-change: transform;
+    }
+
+    .mascot-float::before {
+        content: "";
+        position: absolute;
+        inset: 12% 6% 20%;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.24) 0%, rgba(59, 130, 246, 0.12) 45%, rgba(59, 130, 246, 0) 72%);
+        filter: blur(12px);
+        opacity: 0.45;
+        transform: scale(0.98);
+        animation: mascotHaloPulse 6s ease-in-out infinite;
+        will-change: opacity, transform;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    .mascot-ring {
+        position: absolute;
+        left: 50%;
+        bottom: -1%;
+        width: 108%;
+        height: 22%;
+        border-radius: 50%;
+        background: conic-gradient(
+            from 0deg,
+            rgba(56, 189, 248, 0) 0deg,
+            rgba(96, 165, 250, 0.55) 55deg,
+            rgba(59, 130, 246, 0) 110deg,
+            rgba(147, 197, 253, 0.5) 175deg,
+            rgba(59, 130, 246, 0) 230deg,
+            rgba(96, 165, 250, 0.55) 300deg,
+            rgba(56, 189, 248, 0) 360deg
+        );
+        -webkit-mask: radial-gradient(closest-side, transparent 68%, #000 78%, #000 92%, transparent 100%);
+        mask: radial-gradient(closest-side, transparent 68%, #000 78%, #000 92%, transparent 100%);
+        filter: blur(2px);
+        opacity: 0.45;
+        transform: translateX(-50%);
+        animation: mascotRingSpin 18s linear infinite, mascotRingGlow 6s ease-in-out infinite;
+        will-change: transform, opacity;
+        z-index: 0;
+        pointer-events: none;
     }
 
     .assistant-mascot img {
+        position: relative;
+        z-index: 1;
         display: block;
         width: 100%;
         height: auto;
         max-height: calc(100vh - 170px);
         object-fit: contain;
+        filter: drop-shadow(0 10px 24px rgba(37, 99, 235, 0.14)) drop-shadow(0 0 16px rgba(56, 189, 248, 0.16));
     }
 
     .assistant-mascot.is-missing {
         display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .mascot-float,
+        .mascot-float::before,
+        .mascot-ring {
+            animation: none !important;
+        }
+
+        .mascot-float {
+            transform: none;
+        }
+
+        .mascot-float::before {
+            opacity: 0.45;
+            transform: none;
+        }
+
+        .mascot-ring {
+            opacity: 0.4;
+            transform: translateX(-50%);
+        }
     }
 
     @media (max-width: 1180px) {
@@ -1917,9 +2017,12 @@
     <div class="assistant-main">
 
         <aside class="assistant-mascot" aria-label="AI robot mascot">
-            <img src="Images/ai-mascot.png"
-                 alt="Friendly AI robot mascot holding a laptop, pointing upward, with a speech bubble reading Let's Learn Together"
-                 onerror="this.parentNode.classList.add('is-missing');" />
+            <span class="mascot-float">
+                <span class="mascot-ring" aria-hidden="true"></span>
+                <img src="Images/ai-mascot.png"
+                     alt="Friendly AI robot mascot holding a laptop, pointing upward, with a speech bubble reading Let's Learn Together"
+                     onerror="this.closest('.assistant-mascot').classList.add('is-missing');" />
+            </span>
         </aside>
 
         <div class="chat-wrapper">
@@ -1958,15 +2061,6 @@
                             onclick="openEnquiryPopup(event); return false;"
                             title="Enquiry">
                         Enquiry
-                    </button>
-
-                    <button type="button"
-                            class="call-button"
-                            onclick="makeCall()"
-                            title="Voice Assistance">
-
-                        ☎
-
                     </button>
                 </div>
 
@@ -4627,19 +4721,6 @@
                 chatArea.scrollHeight;
 
         }, 50);
-
-    }
-
-
-    /* ==========================================
-       CALL BUTTON
-       ========================================== */
-
-    function makeCall() {
-
-        addBotMessage(
-            "Voice assistance is currently available as a visual option. 😊"
-        );
 
     }
 
