@@ -34,6 +34,7 @@
     }
 
     .message-input-form {
+        position: relative;
         display: flex;
         align-items: center;
         gap: 8px;
@@ -87,6 +88,84 @@
     @keyframes ustMicPulse { 50% { box-shadow: 0 0 0 5px rgba(250, 204, 21, .2); } }
     @keyframes ustMicRing { 0% { transform: scale(.8); opacity: .8; } 100% { transform: scale(1.15); opacity: 0; } }
 
+    .microphone-button.is-processing { border: 2px solid var(--ust-yellow); background: var(--ust-navy); color: var(--ust-yellow); }
+
+    .voice-recorder {
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 14px);
+        z-index: 8;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 220px;
+        max-width: calc(100vw - 32px);
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: var(--ust-navy);
+        color: #ffffff;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, .22);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translate(-50%, 8px);
+        transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+    }
+
+    .voice-console.listening .voice-recorder,
+    .voice-console.voice-processing .voice-recorder {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(-50%, 0);
+    }
+
+    .voice-recorder-wave {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        height: 22px;
+        flex: 0 0 auto;
+    }
+
+    .voice-recorder-wave span {
+        width: 3px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--ust-yellow);
+        animation: ustVoiceWave .9s ease-in-out infinite;
+    }
+
+    .voice-recorder-wave span:nth-child(2) { animation-delay: .12s; }
+    .voice-recorder-wave span:nth-child(3) { animation-delay: .24s; }
+    .voice-recorder-wave span:nth-child(4) { animation-delay: .36s; }
+    .voice-recorder-wave span:nth-child(5) { animation-delay: .48s; }
+
+    .voice-recorder-label {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .02em;
+        white-space: nowrap;
+    }
+
+    .voice-recorder-timer {
+        margin-left: auto;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ust-yellow);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .voice-console.voice-processing .voice-recorder-wave span {
+        animation-duration: 1.6s;
+        opacity: .7;
+    }
+
+    @keyframes ustVoiceWave {
+        0%, 100% { height: 6px; opacity: .55; }
+        50% { height: 20px; opacity: 1; }
+    }
+
     .assistant-page {
         width: 100%;
         min-height: 100vh;
@@ -121,8 +200,47 @@
         display: flex;
         justify-content: center;
         align-items: center;
+        gap: clamp(18px, 2.4vw, 40px);
         padding: 22px;
         min-height: 0;
+    }
+
+    .assistant-mascot {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: clamp(190px, 21vw, 310px);
+        max-height: calc(100vh - 170px);
+        pointer-events: none;
+    }
+
+    .assistant-mascot img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: calc(100vh - 170px);
+        object-fit: contain;
+    }
+
+    .assistant-mascot.is-missing {
+        display: none;
+    }
+
+    @media (max-width: 1180px) {
+        .assistant-mascot {
+            width: clamp(160px, 19vw, 240px);
+        }
+    }
+
+    @media (max-width: 960px) {
+        .assistant-main {
+            gap: 0;
+        }
+
+        .assistant-mascot {
+            display: none;
+        }
     }
 
     /* =========================
@@ -507,6 +625,7 @@
     }
 
     .enroll-popup-body::-webkit-scrollbar-track {
+
         background: transparent;
     }
 
@@ -1797,6 +1916,12 @@
 
     <div class="assistant-main">
 
+        <aside class="assistant-mascot" aria-label="AI robot mascot">
+            <img src="Images/ai-mascot.png"
+                 alt="Friendly AI robot mascot holding a laptop, pointing upward, with a speech bubble reading Let's Learn Together"
+                 onerror="this.parentNode.classList.add('is-missing');" />
+        </aside>
+
         <div class="chat-wrapper">
 
             <!-- CHAT HEADER -->
@@ -1870,6 +1995,17 @@
                             <path d="M12 17.5V21M8.5 21h7"></path>
                         </svg>
                     </button>
+                    <div id="voiceRecorder" class="voice-recorder" role="status" aria-live="polite" aria-hidden="true">
+                        <div class="voice-recorder-wave" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <span id="voiceRecorderLabel" class="voice-recorder-label">Listening...</span>
+                        <span id="voiceRecorderTimer" class="voice-recorder-timer">00:00</span>
+                    </div>
                 </div>
             </div>
 
@@ -2593,6 +2729,11 @@
     var selectedLevel = null;
     var typingRow = null;
     var recognition = null;
+    var voiceTimerInterval = null;
+    var voiceRecordingSeconds = 0;
+    var voiceState = "idle";
+    var voiceResultPending = false;
+    var voiceProcessingTimeout = null;
     var greetingShown = false;
     var speechTimer = null;
     var greetingText = "Hello! Welcome to United Soft Tech. I am your AI Assistant. How can I help you today?";
@@ -2703,26 +2844,113 @@
         }, 350);
     }
 
-    function handleChatInput(value) {
-        var normalized = value.toLowerCase();
-        var domains = getAvailableDomains();
-        var matchedDomain = null;
-        var normalizedValue = normalizeCourseText(value);
-        var matchedCourses = findCoursesByQuestion(normalized);
+    function isGreetingIntent(normalizedQuestion) {
+        var cleaned = (normalizedQuestion || "")
+            .toLowerCase()
+            .replace(/[^a-z\s]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
 
-        for (var i = 0; i < domains.length; i++) {
-            if (normalizedValue === normalizeCourseText(domains[i])) {
-                matchedDomain = domains[i];
-                break;
-            }
+        if (!cleaned) {
+            return false;
         }
 
-        if (matchedCourses.length > 0 && !matchedDomain) {
+        if (/^h+i+$/.test(cleaned)) {
+            return true;
+        }
+        if (/^h+e+y+$/.test(cleaned)) {
+            return true;
+        }
+        if (/^h+e+l+o+$/.test(cleaned)) {
+            return true;
+        }
+        if (/^h+a+i+$/.test(cleaned)) {
+            return true;
+        }
+        if (/^good\s+(morning|afternoon|evening)$/.test(cleaned)) {
+            return true;
+        }
+        if (/^(hi+|hey+|hello+|hai+)\s+(there|all)$/.test(cleaned)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    function showGreetingAndDomains() {
+        activeDomain = null;
+        selectedCourse = null;
+        selectedCourseId = null;
+        selectedLevel = null;
+        addBotMessage(greetingText);
+        showDomains();
+    }
+
+    function handleChatInput(value) {
+        var normalized = value.toLowerCase();
+
+        /* Greeting intent must win before any course-name matching. */
+        if (isGreetingIntent(normalized)) {
+            clearSearchResults();
+            showGreetingAndDomains();
+            return;
+        }
+
+        clearSearchResults();
+
+        var domainMatch = findDomainByQuestion(value);
+        var matchedCourses = findCoursesByQuestion(value);
+        var bestCourseScore = matchedCourses.length ? matchedCourses[0].score : 0;
+        var domainShouldWin = !!domainMatch &&
+            (bestCourseScore === 0 || domainMatch.score >= bestCourseScore - 0.02);
+
+        if (domainShouldWin) {
+            var matchedDomain = domainMatch.domain;
+            var domainCatalogue = getDomainCatalogue(matchedDomain);
+            var requestedDomainLevel = getRequestedLevel(normalized);
+            activeDomain = matchedDomain;
+            selectedCourse = null;
+            selectedCourseId = null;
+            selectedLevel = requestedDomainLevel || null;
+
+            if (requestedDomainLevel) {
+                var filteredDomainCourses = domainCatalogue.filter(function (item) {
+                    return item.level === requestedDomainLevel;
+                });
+                if (filteredDomainCourses.length > 0) {
+                    domainCatalogue = filteredDomainCourses;
+                    addBotMessage("Great choice! Showing <b>" + escapeHtml(requestedDomainLevel) +
+                        "</b> courses in <b>" + escapeHtml(matchedDomain) + "</b>.");
+                } else {
+                    addBotMessage("Great choice! <b>" + escapeHtml(matchedDomain) +
+                        "</b> is available at Beginner, Moderate and Advanced levels. Here are the matching courses.");
+                }
+            } else {
+                addBotMessage("Great choice! <b>" + escapeHtml(matchedDomain) +
+                    "</b> is available at Beginner, Moderate and Advanced levels. Here are the matching courses.");
+            }
+
+            showCourseSearchResults(domainCatalogue, value);
+            return;
+        }
+
+        if (matchedCourses.length > 0) {
             clearCourseSearchResults();
             selectedCourse = null;
             selectedCourseId = null;
             selectedLevel = null;
             activeDomain = matchedCourses[0].domain;
+
+            var requestedCourseLevel = getRequestedLevel(normalized);
+            if (requestedCourseLevel) {
+                var levelFilteredCourses = matchedCourses.filter(function (item) {
+                    return item.level === requestedCourseLevel;
+                });
+                if (levelFilteredCourses.length > 0) {
+                    matchedCourses = levelFilteredCourses;
+                    activeDomain = matchedCourses[0].domain;
+                }
+            }
 
             if (isDurationQuestion(normalized) && matchedCourses.length === 1) {
                 var durationCourse = matchedCourses[0].course;
@@ -2739,17 +2967,21 @@
                 return;
             }
 
+            var matchingDomains = [];
+            for (var matchIndex = 0; matchIndex < matchedCourses.length; matchIndex++) {
+                if (matchingDomains.indexOf(matchedCourses[matchIndex].domain) === -1) {
+                    matchingDomains.push(matchedCourses[matchIndex].domain);
+                }
+            }
+            var domainLabel = matchingDomains.length === 1
+                ? " in <b>" + escapeHtml(matchingDomains[0]) + "</b>"
+                : " across <b>" + escapeHtml(matchingDomains.join(", ")) + "</b>";
+
             addBotMessage("Showing <b>" + matchedCourses.length +
                 "</b> matching course option" + (matchedCourses.length > 1 ? "s" : "") +
-                " for <b>" + escapeHtml(value) + "</b>. Available levels are shown below.");
+                " for <b>" + escapeHtml(value) + "</b>" + domainLabel +
+                ". Available levels are shown below.");
             showCourseSearchResults(matchedCourses, value);
-            return;
-        }
-
-        if (isCourseAvailabilityQuestion(normalized) || isCourseQuestion(normalized)) {
-            clearCourseSearchResults();
-            addBotMessage("Sorry, no matching course was found for <b>" + escapeHtml(value) +
-                "</b> in the existing United Soft Tech course records. Please try another course name.");
             return;
         }
 
@@ -2761,33 +2993,13 @@
             return;
         }
 
-        for (var i = 0; i < domains.length; i++) {
-            if (normalized === domains[i].toLowerCase() ||
-                normalized.indexOf(domains[i].toLowerCase()) !== -1) {
-                matchedDomain = domains[i];
-                break;
-            }
-        }
-
-        if (matchedDomain) {
-            activeDomain = matchedDomain;
-            selectedCourse = null;
-            selectedCourseId = null;
-            selectedLevel = null;
-            addBotMessage("Great choice! Please select your learning level for <b>" +
-                escapeHtml(matchedDomain) + "</b>.");
-            showLevelPanel(matchedDomain);
+        if (isCourseAvailabilityQuestion(normalized) || isCourseQuestion(normalized)) {
+            addBotMessage("No matching domain or course found for <b>" + escapeHtml(value) +
+                "</b> in the existing United Soft Tech records. Please try another domain or course name.");
             return;
         }
 
-        var requestedLevel = null;
-        for (var levelIndex = 0; levelIndex < LEVELS.length; levelIndex++) {
-            if (normalized.indexOf(LEVELS[levelIndex].toLowerCase()) !== -1) {
-                requestedLevel = LEVELS[levelIndex];
-                break;
-            }
-        }
-
+        var requestedLevel = getRequestedLevel(normalized);
         if (activeDomain && requestedLevel) {
             selectedCourse = null;
             selectedCourseId = null;
@@ -2798,12 +3010,322 @@
             return;
         }
 
-        addBotMessage("I can help you explore available domains, courses, learning levels, and course details. Please choose an option below.");
-        showAvailableDomains();
+        addBotMessage("No matching domain or course found for <b>" + escapeHtml(value) +
+            "</b>. Please try an existing domain or course name.");
     }
 
     function normalizeCourseText(value) {
         return (value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    var COURSE_MATCH_THRESHOLD = 0.78;
+    var DOMAIN_MATCH_THRESHOLD = 0.72;
+
+    var MATCH_STOP_WORDS = {
+        "a": true, "an": true, "the": true, "is": true, "are": true, "am": true, "be": true,
+        "do": true, "does": true, "did": true, "you": true, "your": true, "yours": true,
+        "i": true, "me": true, "my": true, "we": true, "our": true,
+        "want": true, "need": true, "would": true, "like": true, "to": true,
+        "learn": true, "learning": true, "study": true, "join": true, "teach": true, "teaching": true,
+        "for": true, "in": true, "of": true, "on": true, "about": true, "at": true, "by": true,
+        "from": true, "with": true, "and": true, "or": true,
+        "tell": true, "show": true, "find": true, "give": true, "please": true,
+        "can": true, "could": true, "will": true, "there": true, "which": true, "what": true,
+        "course": true, "courses": true, "program": true, "programs": true,
+        "programme": true, "programmes": true, "training": true, "class": true, "classes": true,
+        "available": true, "offer": true, "offers": true, "detail": true, "details": true,
+        "info": true, "information": true, "duration": true, "how": true, "long": true,
+        "module": true, "modules": true, "syllabus": true, "fees": true, "fee": true,
+        "price": true, "cost": true, "level": true, "levels": true,
+        "beginner": true, "beginners": true, "moderate": true, "intermediate": true, "advanced": true,
+        "basic": true, "basics": true, "related": true, "any": true, "all": true, "some": true,
+        "this": true, "that": true, "these": true, "those": true,
+        "language": true, "languages": true, "technology": true, "technologies": true,
+        "using": true, "based": true, "etc": true, "s": true, "t": true
+    };
+
+    var DOMAIN_EXTRA_STOP_WORDS = {
+        "domain": true, "domains": true, "field": true, "fields": true,
+        "area": true, "areas": true, "branch": true, "branches": true,
+        "department": true, "departments": true, "category": true, "categories": true,
+        "stream": true, "streams": true
+    };
+
+    function normalizeForMatch(value) {
+        return (value || "")
+            .toString()
+            .toLowerCase()
+            .replace(/&/g, " and ")
+            .replace(/\+/g, " plus ")
+            .replace(/[\u2010-\u2015\u2212]/g, "-")
+            .replace(/[^a-z0-9]+/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    function getMeaningfulQuery(value, isDomainQuery) {
+        var words = normalizeForMatch(value).split(" ").filter(function (word) { return !!word; });
+        var tokens = [];
+        for (var i = 0; i < words.length; i++) {
+            if (MATCH_STOP_WORDS[words[i]]) {
+                continue;
+            }
+            if (isDomainQuery && DOMAIN_EXTRA_STOP_WORDS[words[i]]) {
+                continue;
+            }
+            tokens.push(words[i]);
+        }
+        return {
+            tokens: tokens,
+            normalized: tokens.join(" "),
+            compact: tokens.join("")
+        };
+    }
+
+    function levenshteinDistance(first, second) {
+        if (first === second) {
+            return 0;
+        }
+        if (!first.length) {
+            return second.length;
+        }
+        if (!second.length) {
+            return first.length;
+        }
+
+        var previousRow = [];
+        for (var column = 0; column <= second.length; column++) {
+            previousRow[column] = column;
+        }
+
+        for (var row = 1; row <= first.length; row++) {
+            var currentRow = [row];
+            for (var index = 1; index <= second.length; index++) {
+                var cost = first.charAt(row - 1) === second.charAt(index - 1) ? 0 : 1;
+                currentRow[index] = Math.min(
+                    previousRow[index] + 1,
+                    currentRow[index - 1] + 1,
+                    previousRow[index - 1] + cost
+                );
+            }
+            previousRow = currentRow;
+        }
+
+        return previousRow[second.length];
+    }
+
+    function textSimilarity(first, second) {
+        if (!first || !second) {
+            return 0;
+        }
+        if (first === second) {
+            return 1;
+        }
+        var longest = Math.max(first.length, second.length);
+        return 1 - (levenshteinDistance(first, second) / longest);
+    }
+
+    function tokenSimilarity(first, second) {
+        if (first === second) {
+            return 1;
+        }
+        if (!first || !second) {
+            return 0;
+        }
+
+        var shortest = Math.min(first.length, second.length);
+        if (shortest <= 2) {
+            return 0;
+        }
+
+        var longest = Math.max(first.length, second.length);
+        var startsWithOther = first.indexOf(second) === 0 || second.indexOf(first) === 0;
+        if (shortest >= 4 && startsWithOther) {
+            return 0.8 + (0.2 * (shortest / longest));
+        }
+        if (shortest >= 3 && !startsWithOther && (first.indexOf(second) !== -1 || second.indexOf(first) !== -1)) {
+            return 0.82;
+        }
+
+        return textSimilarity(first, second);
+    }
+
+    function containsWholePhrase(text, phrase) {
+        if (!text || !phrase) {
+            return false;
+        }
+        return (" " + text + " ").indexOf(" " + phrase + " ") !== -1;
+    }
+
+    function getTokenMatchStats(queryTokens, targetTokens) {
+        var matchedQueryTokens = 0;
+        var querySimilarityTotal = 0;
+        var matchedTargetTokens = 0;
+        var targetSimilarityTotal = 0;
+
+        for (var queryIndex = 0; queryIndex < queryTokens.length; queryIndex++) {
+            var queryToken = queryTokens[queryIndex];
+            var bestQueryScore = 0;
+            for (var targetIndex = 0; targetIndex < targetTokens.length; targetIndex++) {
+                bestQueryScore = Math.max(bestQueryScore, tokenSimilarity(queryToken, targetTokens[targetIndex]));
+            }
+            if (bestQueryScore >= 0.78) {
+                matchedQueryTokens++;
+                querySimilarityTotal += bestQueryScore;
+            }
+        }
+
+        for (var matchedTargetIndex = 0; matchedTargetIndex < targetTokens.length; matchedTargetIndex++) {
+            var targetToken = targetTokens[matchedTargetIndex];
+            var bestTargetScore = 0;
+            for (var matchedQueryIndex = 0; matchedQueryIndex < queryTokens.length; matchedQueryIndex++) {
+                bestTargetScore = Math.max(bestTargetScore, tokenSimilarity(targetToken, queryTokens[matchedQueryIndex]));
+            }
+            if (bestTargetScore >= 0.78) {
+                matchedTargetTokens++;
+                targetSimilarityTotal += bestTargetScore;
+            }
+        }
+
+        return {
+            queryCoverage: queryTokens.length ? (matchedQueryTokens / queryTokens.length) : 0,
+            targetCoverage: targetTokens.length ? (matchedTargetTokens / targetTokens.length) : 0,
+            averageQuerySimilarity: matchedQueryTokens ? (querySimilarityTotal / matchedQueryTokens) : 0,
+            averageTargetSimilarity: matchedTargetTokens ? (targetSimilarityTotal / matchedTargetTokens) : 0
+        };
+    }
+
+    function scoreDomainMatch(domainName, queryInfo) {
+        var domain = normalizeForMatch(domainName);
+        var compactDomain = domain.replace(/\s+/g, "");
+        var query = queryInfo.normalized;
+        var compactQuery = queryInfo.compact;
+        var queryTokens = queryInfo.tokens;
+        var domainTokens = domain.split(" ").filter(function (word) { return !!word; });
+
+        if (!queryTokens.length) {
+            return 0;
+        }
+        if (query === domain) {
+            return 1;
+        }
+        if (compactQuery && compactQuery === compactDomain) {
+            return 0.99;
+        }
+
+        var stats = getTokenMatchStats(queryTokens, domainTokens);
+        var score = textSimilarity(query, domain);
+
+        if (containsWholePhrase(query, domain) || containsWholePhrase(domain, query)) {
+            score = Math.max(score, 0.72 + (0.12 * stats.queryCoverage) + (0.1 * stats.targetCoverage));
+        }
+
+        if (compactQuery.length >= 3 && compactDomain.indexOf(compactQuery) === 0) {
+            score = Math.max(score, 0.88);
+        }
+
+        if (stats.queryCoverage === 1 && stats.targetCoverage > 0) {
+            var tokenScore = stats.averageQuerySimilarity *
+                (0.55 + (0.25 * stats.targetCoverage) + (0.2 * stats.queryCoverage));
+            score = Math.max(score, tokenScore);
+        }
+
+        return score;
+    }
+
+    function findDomainByQuestion(value) {
+        var queryInfo = getMeaningfulQuery(value, true);
+        if (!queryInfo.tokens.length) {
+            return null;
+        }
+
+        var domains = getAvailableDomains();
+        var bestMatch = null;
+
+        for (var i = 0; i < domains.length; i++) {
+            var score = scoreDomainMatch(domains[i], queryInfo);
+            if (!bestMatch || score > bestMatch.score) {
+                bestMatch = { domain: domains[i], score: score };
+            }
+        }
+
+        if (!bestMatch || bestMatch.score < DOMAIN_MATCH_THRESHOLD) {
+            return null;
+        }
+
+        return bestMatch;
+    }
+
+    function scoreCourseMatch(item, queryInfo) {
+        var courseName = normalizeForMatch(item.course.name);
+        var compactCourseName = courseName.replace(/\s+/g, "");
+        var query = queryInfo.normalized;
+        var compactQuery = queryInfo.compact;
+        var queryTokens = queryInfo.tokens;
+        var courseTokens = courseName.split(" ").filter(function (word) { return !!word; });
+
+        if (!queryTokens.length) {
+            return 0;
+        }
+        if (query === courseName) {
+            return 1;
+        }
+        if (compactQuery && compactQuery === compactCourseName) {
+            return 0.99;
+        }
+
+        var score = 0;
+        if (containsWholePhrase(query, courseName) || containsWholePhrase(courseName, query)) {
+            score = Math.max(score, 0.94);
+        }
+        if (compactQuery.length >= 4 && compactCourseName.indexOf(compactQuery) !== -1) {
+            score = Math.max(score, 0.9);
+        }
+
+        var stats = getTokenMatchStats(queryTokens, courseTokens);
+        if (stats.queryCoverage === 1) {
+            score = Math.max(score, 0.82 + (0.12 * stats.averageQuerySimilarity));
+        } else if (stats.queryCoverage >= 0.75) {
+            score = Math.max(score, 0.74 + (0.1 * stats.averageQuerySimilarity));
+        }
+
+        return score;
+    }
+
+    function getDomainCatalogue(domainName) {
+        var catalogue = getCourseCatalogue();
+        var domainCourses = [];
+        for (var i = 0; i < catalogue.length; i++) {
+            if (catalogue[i].domain === domainName) {
+                domainCourses.push(catalogue[i]);
+            }
+        }
+        return domainCourses;
+    }
+
+    function getRequestedLevel(normalizedQuestion) {
+        if (normalizedQuestion.indexOf("beginner") !== -1) {
+            return "Beginner";
+        }
+        if (normalizedQuestion.indexOf("moderate") !== -1 || normalizedQuestion.indexOf("intermediate") !== -1) {
+            return "Moderate";
+        }
+        if (normalizedQuestion.indexOf("advanced") !== -1) {
+            return "Advanced";
+        }
+        return null;
+    }
+
+    function clearSearchResults() {
+        clearCourseSearchResults();
+        var existing = chatContent.querySelectorAll(".domain-container, .level-panel, .course-container, .course-info, .course-detail-box");
+        for (var i = existing.length - 1; i >= 0; i--) {
+            if (existing[i].parentNode) {
+                existing[i].parentNode.removeChild(existing[i]);
+            }
+        }
+        lastLevelPanel = null;
+        lastCourseContainer = null;
     }
 
     function getCourseId(course, domainName, level) {
@@ -2837,41 +3359,32 @@
     }
 
     function findCoursesByQuestion(normalizedQuestion) {
-        var question = normalizeCourseText(normalizedQuestion);
+        var queryInfo = getMeaningfulQuery(normalizedQuestion, false);
+        if (!queryInfo.tokens.length) {
+            return [];
+        }
+
         var catalogue = getCourseCatalogue();
         var matches = [];
-        var seen = {};
-        var questionWords = question.split(" ");
-        var stopWords = { "is": true, "the": true, "a": true, "an": true, "course": true, "courses": true, "program": true, "available": true, "do": true, "you": true, "have": true, "offer": true, "training": true, "tell": true, "me": true, "about": true, "what": true, "levels": true, "level": true, "for": true, "in": true, "of": true, "show": true, "duration": true, "modules": true, "module": true, "please": true, "i": true, "want": true, "to": true, "learn": true, "related": true, "any": true, "all": true, "some": true, "provide": true, "details": true, "info": true, "information": true, "there": true, "can": true, "find": true, "need": true, "on": true };
-        var meaningfulWords = questionWords.filter(function (word) { return word.length > 1 && !stopWords[word]; });
 
         for (var i = 0; i < catalogue.length; i++) {
             var item = catalogue[i];
-            var name = normalizeCourseText(item.course.name);
-            var domain = normalizeCourseText(item.domain);
-            var nameWords = name.split(" ").filter(function (word) { return word.length > 1; });
-            var matchedWordCount = 0;
-            for (var wordIndex = 0; wordIndex < meaningfulWords.length; wordIndex++) {
-                var qWord = meaningfulWords[wordIndex];
-                if (name.indexOf(qWord) !== -1 || domain.indexOf(qWord) !== -1) {
-                    matchedWordCount++;
-                }
-            }
-
-            var directNameMatch = !!name && (question.indexOf(name) !== -1 || name.indexOf(question) !== -1);
-            var domainMatch = !!domain && question.indexOf(domain) !== -1 && isDomainCourseQuestion(question);
-            var significantNameWords = nameWords.filter(function (word) {
-                return ["and", "for", "the", "with", "using", "basic", "basics", "advanced", "intermediate", "beginner", "moderate", "real", "time", "to"].indexOf(word) === -1;
-            });
-            var minimumMatch = significantNameWords.length > 1 ? Math.min(2, significantNameWords.length) : 1;
-            var requiredMatch = Math.min(minimumMatch, Math.max(1, meaningfulWords.length));
-            if (directNameMatch || domainMatch || (meaningfulWords.length > 0 && matchedWordCount >= requiredMatch)) {
-                if (!seen[item.id]) {
-                    seen[item.id] = true;
-                    matches.push(item);
-                }
+            var score = scoreCourseMatch(item, queryInfo);
+            if (score >= COURSE_MATCH_THRESHOLD) {
+                matches.push({
+                    course: item.course,
+                    domain: item.domain,
+                    level: item.level,
+                    id: item.id,
+                    score: score
+                });
             }
         }
+
+        matches.sort(function (first, second) {
+            return second.score - first.score;
+        });
+
         return matches;
     }
 
@@ -3037,17 +3550,77 @@
         respond(callback);
     }
 
+    function updateVoiceTimerDisplay() {
+        var timer = document.getElementById("voiceRecorderTimer");
+        if (!timer) {
+            return;
+        }
+        var minutes = Math.floor(voiceRecordingSeconds / 60);
+        var seconds = voiceRecordingSeconds % 60;
+        timer.textContent = (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+    }
+
+    function stopVoiceTimer() {
+        if (voiceTimerInterval) {
+            window.clearInterval(voiceTimerInterval);
+            voiceTimerInterval = null;
+        }
+    }
+
+    function resetVoiceTimer() {
+        stopVoiceTimer();
+        voiceRecordingSeconds = 0;
+        updateVoiceTimerDisplay();
+    }
+
+    function startVoiceTimer() {
+        resetVoiceTimer();
+        voiceTimerInterval = window.setInterval(function () {
+            voiceRecordingSeconds++;
+            updateVoiceTimerDisplay();
+        }, 1000);
+    }
+
+    function setVoiceRecorderLabel(text) {
+        var label = document.getElementById("voiceRecorderLabel");
+        if (label) {
+            label.textContent = text;
+        }
+    }
+
+    function resetVoiceInputState(statusText) {
+        if (voiceProcessingTimeout) {
+            window.clearTimeout(voiceProcessingTimeout);
+            voiceProcessingTimeout = null;
+        }
+        voiceState = "idle";
+        voiceResultPending = false;
+        recognition = null;
+        resetVoiceTimer();
+        setVoiceRecorderLabel("Listening...");
+        setRobotState("idle", statusText);
+    }
+
     function setRobotState(state, statusText) {
         var consoleElement = document.getElementById("voiceConsole");
         var microphone = document.getElementById("voiceButton");
         var status = document.getElementById("voiceStatus");
+        var recorder = document.getElementById("voiceRecorder");
         if (consoleElement) {
             consoleElement.classList.toggle("listening", state === "listening");
             consoleElement.classList.toggle("state-thinking", state === "thinking");
+            consoleElement.classList.toggle("voice-processing", state === "processing");
         }
         if (microphone) {
             microphone.classList.toggle("is-listening", state === "listening");
-            microphone.setAttribute("aria-label", state === "listening" ? "Stop voice input" : "Start voice input");
+            microphone.classList.toggle("is-processing", state === "processing");
+            var label = state === "listening" ? "Stop voice input" :
+                (state === "processing" ? "Processing voice input" : "Start voice input");
+            microphone.setAttribute("aria-label", label);
+            microphone.setAttribute("title", label);
+        }
+        if (recorder) {
+            recorder.setAttribute("aria-hidden", state === "listening" || state === "processing" ? "false" : "true");
         }
         if (status && statusText) {
             status.textContent = statusText;
@@ -3082,14 +3655,31 @@
         var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRecognition) {
             addBotMessage("Voice input is not supported by this browser. Please use a browser with microphone speech recognition.");
-            setRobotState("idle", "Voice input is unavailable in this browser");
+            resetVoiceInputState("Voice input is unavailable in this browser");
+            return;
+        }
+
+        if (voiceState === "processing") {
             return;
         }
 
         if (recognition) {
-            recognition.stop();
-            recognition = null;
-            setRobotState("idle", "Listening stopped");
+            try {
+                recognition.stop();
+            } catch (error) {
+            }
+            voiceState = "processing";
+            stopVoiceTimer();
+            setVoiceRecorderLabel("Processing...");
+            setRobotState("processing", "Processing your speech...");
+            if (voiceProcessingTimeout) {
+                window.clearTimeout(voiceProcessingTimeout);
+            }
+            voiceProcessingTimeout = window.setTimeout(function () {
+                if (voiceState === "processing") {
+                    resetVoiceInputState("Listening stopped");
+                }
+            }, 4000);
             return;
         }
 
@@ -3097,31 +3687,73 @@
         recognition.lang = "en-IN";
         recognition.continuous = false;
         recognition.interimResults = false;
+
+        voiceState = "listening";
+        voiceResultPending = false;
+        setVoiceRecorderLabel("Listening...");
+        startVoiceTimer();
         setRobotState("listening", "Listening... speak now");
+
         recognition.onerror = function (event) {
             recognition = null;
-            var text = event.error === "not-allowed" ? "Microphone permission was denied. Allow microphone access and try again." : "I could not hear that. Tap Speak to try again.";
+            if (event.error === "aborted") {
+                resetVoiceInputState("Listening stopped");
+                return;
+            }
+            var text = event.error === "not-allowed" ? "Microphone permission was denied. Allow microphone access and try again." : "I could not hear that. Tap the microphone to try again.";
             addBotMessage(text);
-            setRobotState("idle", text);
+            resetVoiceInputState(text);
         };
+
         recognition.onresult = function (event) {
             var transcript = event.results[0][0].transcript.trim();
-            if (transcript) {
-                addUserMessage(transcript);
-                setRobotState("thinking", "Processing your request...");
-                respond(function () { handleChatInput(transcript); });
+            stopVoiceTimer();
+
+            if (!transcript) {
+                voiceResultPending = false;
+                voiceState = "processing";
+                setVoiceRecorderLabel("Processing...");
+                setRobotState("processing", "Processing your speech...");
+                return;
             }
+
+            voiceResultPending = true;
+            voiceState = "processing";
+            setVoiceRecorderLabel("Processing...");
+            setRobotState("processing", "Processing your speech...");
+
+            if (voiceProcessingTimeout) {
+                window.clearTimeout(voiceProcessingTimeout);
+            }
+            voiceProcessingTimeout = window.setTimeout(function () {
+                voiceProcessingTimeout = null;
+                var messageInput = document.getElementById("messageInput");
+                if (messageInput) {
+                    messageInput.value = transcript;
+                    messageInput.focus();
+                }
+                resetVoiceInputState("Ready to send your message");
+            }, 400);
         };
+
         recognition.onend = function () {
             recognition = null;
-            if (!document.getElementById("voiceConsole").classList.contains("state-thinking")) {
-                setRobotState("idle");
+            if (voiceResultPending) {
+                return;
+            }
+            if (voiceState === "listening") {
+                resetVoiceInputState("Listening stopped");
+            } else if (voiceState === "processing") {
+                resetVoiceInputState("No speech detected");
             }
         };
-        try { recognition.start(); } catch (error) {
+
+        try {
+            recognition.start();
+        } catch (error) {
             recognition = null;
             addBotMessage("Microphone access could not be started. Please try again.");
-            setRobotState("idle", "Tap Speak to retry");
+            resetVoiceInputState("Tap the microphone to retry");
         }
     }
 
