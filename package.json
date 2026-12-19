@@ -1,0 +1,23 @@
+{
+  "name": "united-soft-tech",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dakshinya-mohanRaj/United-soft-tech.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Dakshinya-mohanRaj/United-soft-tech/issues"
+  },
+  "homepage": "https://github.com/Dakshinya-mohanRaj/United-soft-tech#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12"
+  }
+}
