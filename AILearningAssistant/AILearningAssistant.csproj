@@ -193,7 +193,11 @@
     <Content Include="Site.Mobile.Master" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Api\AssistantApiHandler.cs" />
     <Compile Include="App_Start\BundleConfig.cs" />
+    <Compile Include="Data\CourseRepository.cs" />
+    <Compile Include="Models\AssistantModels.cs" />
+    <Compile Include="Services\AssistantConversationService.cs" />
     <Compile Include="About.aspx.cs">
       <DependentUpon>About.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
